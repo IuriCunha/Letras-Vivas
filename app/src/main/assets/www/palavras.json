@@ -1,0 +1,11 @@
+{
+  "letras": {
+    "A": "á", "B": "bê", "C": "cê", "D": "dê", "E": "é", "F": "éfe", "G": "gê",
+    "H": "agá", "I": "i", "J": "jóta", "K": "cá", "L": "éle", "M": "ême",
+    "N": "êne", "O": "ó", "P": "pê", "Q": "quê", "R": "érre", "S": "ésse",
+    "T": "tê", "U": "u", "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê"
+  },
+  "palavras": [
+    { "palavra": "ASA", "nivel": 1 }
+  ]
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Letras Vivas</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg id="fundo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1600" height="900" fill="#8fd8f5"/>
+  <g fill="#fff" opacity=".75" transform="translate(0 130)">
+    <path d="M190 250a45 45 0 0 1 20-86 70 70 0 0 1 132-14 52 52 0 0 1 64 100z"/>
+    <path d="M1130 190a38 38 0 0 1 16-72 60 60 0 0 1 112-12 44 44 0 0 1 54 84z"/>
+  </g>
+  <path d="M0 640Q300 500 700 620T1600 560V900H0z" fill="#a6dd8a"/>
+  <path d="M0 740Q420 620 860 730T1600 700V900H0z" fill="#7fca6b"/>
+</svg>
+
+<main id="inicio" class="tela">
+  <h1><span>Letras</span> <span>Vivas</span></h1>
+  <button id="jogar" class="botao grande" aria-label="Jogar">
+    <svg viewBox="0 0 100 100"><path d="M36 24v52l42-26z"/></svg>
+  </button>
+  <div id="aviso-voz" hidden>
+    <p>Para adultos: a voz em português do Brasil não está instalada.</p>
+    <button id="instalar-voz">Instalar voz</button>
+  </div>
+</main>
+
+<main id="palco" class="tela" hidden>
+  <div id="area"></div>
+  <button id="casa" class="botao" aria-label="Início">
+    <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
+  </button>
+  <button id="ouvir" class="botao" aria-label="Ouvir a palavra">
+    <svg viewBox="0 0 100 100"><path d="M20 40v20h14l20 17V23L34 40z"/><path class="traco" d="M65 37q10 13 0 26M75 28q18 22 0 44"/></svg>
+  </button>
+  <button id="de-novo" class="botao grande" aria-label="Jogar de novo" hidden>
+    <svg viewBox="0 0 100 100"><path class="traco" d="M72 36A27 27 0 1 0 77 54"/><path d="M80 20v24H56z"/></svg>
+  </button>
+</main>
+<script src="jogo.js"></script>
+</body>
+</html>

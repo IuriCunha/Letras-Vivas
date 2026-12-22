@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+# Chave de assinatura: nunca enviar ao repositório
+chave/
+*.jks
+*.keystore
