@@ -28,12 +28,27 @@
   </div>
 </main>
 
+<main id="alfabeto" class="tela" hidden>
+  <button id="alfabeto-casa" class="botao canto" aria-label="Início">
+    <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
+  </button>
+  <div id="letras"></div>
+</main>
+
+<main id="palavras" class="tela" hidden>
+  <button id="palavras-volta" class="botao canto" aria-label="Voltar ao alfabeto">
+    <svg viewBox="0 0 100 100"><path d="M78 41H50V22L18 50l32 28V59h28z"/></svg>
+  </button>
+  <button id="letra-da-fase" aria-label="Ouvir o som da letra"></button>
+  <div id="cartoes"></div>
+</main>
+
 <main id="palco" class="tela" hidden>
   <div id="cena" hidden><img id="imagem" alt=""></div>
   <p id="frase" hidden></p>
   <div id="area"></div>
-  <button id="casa" class="botao" aria-label="Início">
-    <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
+  <button id="casa" class="botao" aria-label="Voltar às palavras">
+    <svg viewBox="0 0 100 100"><path d="M78 41H50V22L18 50l32 28V59h28z"/></svg>
   </button>
   <button id="ouvir" class="botao" aria-label="Ouvir a palavra">
     <svg viewBox="0 0 100 100"><path d="M20 40v20h14l20 17V23L34 40z"/><path class="traco" d="M65 37q10 13 0 26M75 28q18 22 0 44"/></svg>
@@ -50,11 +65,14 @@
   <h2>Muito bem!</h2>
   <div id="figuras"></div>
   <div>
-    <button id="festa-casa" class="botao medio" aria-label="Início">
-      <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
+    <button id="festa-casa" class="botao medio" aria-label="Alfabeto">
+      <svg viewBox="0 0 100 100"><path d="M24 24h22v22H24zM54 24h22v22H54zM24 54h22v22H24zM54 54h22v22H54z"/></svg>
     </button>
     <button id="festa-de-novo" class="botao medio" aria-label="Jogar de novo">
       <svg viewBox="0 0 100 100"><path class="traco" d="M72 36A27 27 0 1 0 77 54"/><path d="M80 20v24H56z"/></svg>
+    </button>
+    <button id="festa-proxima" class="botao medio" aria-label="Próxima letra">
+      <svg viewBox="0 0 100 100"><path d="M22 41h28V22l32 28-32 28V59H22z"/></svg>
     </button>
   </div>
 </main>

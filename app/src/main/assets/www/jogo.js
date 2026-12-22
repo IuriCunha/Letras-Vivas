@@ -11,6 +11,7 @@
   // Resolve quando a fala termina. O limite evita que o jogo trave se a voz não responder.
   function falar(texto, rapida) {
     const id = ++ultimaFala;
+    pararSom();
     return new Promise((ok) => {
       const fim = () => { clearTimeout(limite); falas.delete(id); ok(); };
       const limite = setTimeout(fim, 6000);
@@ -22,12 +23,100 @@
   }
   function calar() { if (window.Android) Android.calar(); }
 
-  /* ---------- Som de acerto (gerado na hora, sem arquivos) ---------- */
+  /* ---------- Sons gravados: letras e sílabas (método fônico) ---------- */
   let audio = null;
+  function ligarAudio() {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+
+  // Mesma regra de nome_arquivo() em ferramentas/gerar_sons.py: acentos viram números.
+  const MARCAS = { "\u0301": "1", "\u0302": "2", "\u0303": "3", "\u0327": "4" };
+  function nomeDoSom(texto) {
+    return texto.normalize("NFD").replace(/[\u0301\u0302\u0303\u0327]/g, (m) => MARCAS[m]) + ".mp3";
+  }
+
+  const gravados = new Map(); // caminho -> promessa do áudio (null se o arquivo não existe)
+  function carregarSom(caminho) {
+    if (!gravados.has(caminho)) {
+      gravados.set(caminho, fetch("sons/" + caminho)
+        .then((r) => { if (!r.ok) throw new Error(caminho); return r.arrayBuffer(); })
+        .then((dados) => new Promise((ok, erro) => ligarAudio().decodeAudioData(dados, ok, erro)))
+        .catch(() => null));
+    }
+    return gravados.get(caminho);
+  }
+
+  let somAtual = null;
+  let pedidoDeSom = 0;
+  function pararSom() {
+    pedidoDeSom++;
+    if (somAtual) { const s = somAtual; somAtual = null; s.parar(); }
+  }
+
+  // Toca o som gravado; se não existir, usa a voz do aparelho com o texto de reserva.
+  async function tocarSom(caminho, reserva) {
+    pararSom();
+    const pedido = pedidoDeSom;
+    calar();
+    const dados = await carregarSom(caminho);
+    if (pedido !== pedidoDeSom) return;
+    if (!dados) { await falar(reserva, true); return; }
+    await new Promise((ok) => {
+      const fonte = ligarAudio().createBufferSource();
+      const limite = setTimeout(ok, dados.duration * 1000 + 500);
+      const fim = () => { clearTimeout(limite); ok(); };
+      fonte.buffer = dados;
+      fonte.connect(audio.destination);
+      fonte.onended = fim;
+      somAtual = { parar: () => { fonte.onended = null; try { fonte.stop(); } catch (e) { /* já parou */ } fim(); } };
+      fonte.start();
+    });
+  }
+
+  const caminhoLetra = (som) => "letras/" + nomeDoSom(som);
+  const caminhoSilaba = (fala) => "silabas/" + nomeDoSom(fala);
+  // Sem gravação, o acento evita que a voz do aparelho soletre a sílaba ("lha" -> "lhá").
+  function reservaDaSilaba(fala) {
+    if (/[áéíóúâêôãõ]/.test(fala)) return fala;
+    return fala.replace(/[aeiou](?=[^aeiou]*$)/, (v) => ({ a: "á", e: "ê", i: "í", o: "ô", u: "ú" })[v]);
+  }
+  const falasDasSilabas = (p) => p.falaSilabas || p.silabas.map((s) => s.toLowerCase());
+
+  // Som de cada letra conforme a posição na palavra: o C de CASA é "k", o S é "z",
+  // e em ABELHA tanto o L quanto o H tocam "lh". null = letra muda.
+  function sonsDaPalavra(p) {
+    const falas = falasDasSilabas(p);
+    const t = p.silabas.map((s, i) => (falas[i].length === s.length ? falas[i] : s.toLowerCase())).join("");
+    const vogal = /[aeiouáéíóúâêôãõyw]/, branda = /[eéêií]/;
+    const pares = { lh: "lh", nh: "nh", ch: "x", rr: "rr", ss: "s" };
+    const simples = { "á": "a", "â": "a", "ê": "e", "í": "i", y: "i", "ô": "o", "ú": "u", w: "u", q: "k", "ç": "s" };
+    return t.split("").map((c, i) => {
+      const antes = t[i - 1] || "", depois = t[i + 1] || "";
+      if (pares[c + depois]) return pares[c + depois];
+      if (pares[antes + c]) return pares[antes + c];
+      if (c === "h") return null;
+      if (c === "u" && (antes === "q" || antes === "g") && branda.test(depois)) return antes === "q" ? "k" : "g";
+      if (c === "c") return branda.test(depois) ? "s" : "k";
+      if (c === "g") return branda.test(depois) ? "j" : "g";
+      if (c === "r") return !antes || /[nls]/.test(antes) || !vogal.test(depois) ? "rr" : "r";
+      if (c === "l") return vogal.test(depois) ? "l" : "u";
+      return simples[c] || c;
+    });
+  }
+  function tocarLetra(letra, som) {
+    const nome = dados.letras[letra] || letra;
+    return som ? tocarSom(caminhoLetra(som), nome) : falar(nome, true);
+  }
+  // Som principal da letra, usado no painel. Vogais no som aberto.
+  const SOM_PRINCIPAL = { C: "k", E: "é", O: "ó", Q: "k", R: "rr", W: "u", Y: "i", H: null };
+  const somPrincipal = (letra) => (letra in SOM_PRINCIPAL ? SOM_PRINCIPAL[letra] : letra.toLowerCase());
+
+  /* ---------- Som de acerto (gerado na hora, sem arquivos) ---------- */
   function tocarNotas(notas) {
     try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "suspended") audio.resume();
+      ligarAudio();
       notas.forEach((freq, i) => {
         const t = audio.currentTime + i * 0.1;
         const nota = audio.createOscillator(), volume = audio.createGain();
@@ -61,13 +150,14 @@
 
   /* ---------- Jogo ---------- */
   let dados = null;
+  let letraDaFase = "A";
   let fila = [];       // palavras da fase atual
   let atual = 0;       // posição na fila
   let palavra = null;  // item do palavras.json
   let letras = [];     // { el, letra, contorno, casa: {x, y}, u, v }
   let contornos = [];  // { el, letra, x, y, ocupado }
   let lado = 0;        // tamanho de cada letra
-  let fase = "inicio"; // inicio | mostrando | montando | silabas | cena | festa
+  let fase = "inicio"; // inicio | alfabeto | palavras | mostrando | montando | silabas | cena | festa
   let narrando = false; // durante a narração, toques não interrompem a fala
   let partida = 0;     // muda ao sair ou recomeçar; passos atrasados da partida antiga param
 
@@ -146,14 +236,58 @@
   }
 
   function mostrarTela(id) {
-    ["inicio", "palco", "festa"].forEach((t) => { $(t).hidden = t !== id; });
+    ["inicio", "alfabeto", "palavras", "palco", "festa"].forEach((t) => { $(t).hidden = t !== id; });
   }
   const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
 
-  function comecarFase() {
-    fila = dados.palavras.filter((p) => p.nivel === 1 && p.palavra[0] === "A");
-    comecar(0);
+  /* Navegação: início > alfabeto > palavras da letra > jogo > festa */
+  const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const corDaLetra = (letra) => CORES[ALFABETO.indexOf(letra) % CORES.length];
+  const palavrasDe = (letra) => dados.palavras.filter((p) => p.nivel === 1 && p.palavra[0] === letra);
+
+  function sair(novaFase) {
+    partida++;
+    fase = novaFase;
+    narrando = false;
+    pararSom();
+    calar();
+    limparArea();
+    mostrarTela(novaFase);
   }
+
+  function abrirAlfabeto() {
+    if (!$("letras").children.length) {
+      ALFABETO.forEach((letra) => {
+        const b = document.createElement("button");
+        b.innerHTML = desenho(letra, corDaLetra(letra));
+        b.setAttribute("aria-label", "Letra " + letra);
+        b.disabled = !palavrasDe(letra).length;
+        b.addEventListener("click", () => abrirPalavras(letra));
+        $("letras").appendChild(b);
+      });
+    }
+    sair("alfabeto");
+  }
+
+  function abrirPalavras(letra) {
+    letraDaFase = letra;
+    fila = palavrasDe(letra);
+    $("letra-da-fase").innerHTML = desenho(letra, corDaLetra(letra));
+    $("cartoes").innerHTML = "";
+    fila.forEach((p, i) => {
+      const b = document.createElement("button"), img = document.createElement("img"), nome = document.createElement("span");
+      img.src = "imagens/" + p.imagem;
+      img.alt = "";
+      nome.textContent = p.palavra;
+      b.appendChild(img);
+      b.appendChild(nome);
+      b.addEventListener("click", () => comecar(i));
+      $("cartoes").appendChild(b);
+    });
+    sair("palavras");
+    tocarLetra(letra, somPrincipal(letra));
+  }
+  const proximaLetra = () => ALFABETO.slice(ALFABETO.indexOf(letraDaFase) + 1).find((l) => palavrasDe(l).length);
 
   async function comecar(posicao) {
     const minha = ++partida;
@@ -168,11 +302,14 @@
     $("area").innerHTML = "";
 
     const todas = palavra.palavra.split("");
+    const sons = sonsDaPalavra(palavra);
+    sons.forEach((s) => { if (s) carregarSom(caminhoLetra(s)); });
+    falasDasSilabas(palavra).forEach((s) => carregarSom(caminhoSilaba(s)));
     const vagas = embaralhar(todas.map((_, i) => i));
     contornos = todas.map((letra) => ({ el: criar("contorno", letra), letra: letra, ocupado: false }));
     letras = todas.map((letra, i) => ({
       el: criar("letra", letra, CORES[i % CORES.length]),
-      letra: letra, ordem: i, vaga: vagas[i], u: Math.random(), v: Math.random(), contorno: null,
+      letra: letra, som: sons[i], ordem: i, vaga: vagas[i], u: Math.random(), v: Math.random(), contorno: null,
     }));
     contornos.forEach((c) => { c.el.hidden = true; });
     arrumar();
@@ -193,7 +330,7 @@
     let dedo = null, dx = 0, dy = 0, x = 0, y = 0;
     l.el.addEventListener("pointerdown", (ev) => {
       if (fase === "mostrando" || narrando || dedo !== null) return;
-      falar(dados.letras[l.letra] || l.letra, true);
+      tocarLetra(l.letra, l.som);
       if (l.contorno) { pular(l.el); return; }
       dedo = ev.pointerId;
       l.el.setPointerCapture(dedo);
@@ -271,8 +408,8 @@
         l.el.classList.toggle("apagada", !daVez);
         if (daVez) pular(l.el);
       });
-      const falas = palavra.falaSilabas || palavra.silabas.map((t) => t.toLowerCase());
-      await Promise.all([falar(falas[s], true), espera(900)]);
+      const fala = falasDasSilabas(palavra)[s];
+      await Promise.all([tocarSom(caminhoSilaba(fala), reservaDaSilaba(fala)), espera(900)]);
     }
     if (minha !== partida) return;
 
@@ -314,6 +451,7 @@
       img.src = "imagens/" + p.imagem;
       $("figuras").appendChild(img);
     });
+    $("festa-proxima").hidden = !proximaLetra();
     mostrarTela("festa");
     tocarNotas([523, 659, 784, 1047, 784, 1047]);
     await espera(700);
@@ -326,28 +464,30 @@
     $("area").innerHTML = "";
   }
 
-  function irParaInicio() {
-    partida++;
-    fase = "inicio";
-    calar();
-    narrando = false;
-    limparArea();
-    mostrarTela("inicio");
-  }
 
   /* ---------- Chamadas feitas pelo app Android ---------- */
   window.jogo = {
     aoTerminarFala: (id) => { const fim = falas.get(id); if (fim) fim(); },
     aoMudarVoz: (estado) => { $("aviso-voz").hidden = estado !== "ausente"; },
-    aoVoltar: () => { if (fase === "inicio") return false; irParaInicio(); return true; },
+    aoVoltar: () => {
+      if (fase === "inicio") return false;
+      if (fase === "alfabeto") sair("inicio");
+      else if (fase === "palavras" || fase === "festa") abrirAlfabeto();
+      else abrirPalavras(letraDaFase);
+      return true;
+    },
   };
 
-  $("jogar").addEventListener("click", () => { if (dados) comecarFase(); });
+  $("jogar").addEventListener("click", () => { if (dados) abrirAlfabeto(); });
+  $("alfabeto-casa").addEventListener("click", () => sair("inicio"));
+  $("palavras-volta").addEventListener("click", abrirAlfabeto);
+  $("letra-da-fase").addEventListener("click", () => tocarLetra(letraDaFase, somPrincipal(letraDaFase)));
   $("de-novo").addEventListener("click", () => comecar(atual));
   $("proxima").addEventListener("click", () => { if (atual + 1 < fila.length) comecar(atual + 1); else festejar(); });
-  $("festa-casa").addEventListener("click", irParaInicio);
-  $("festa-de-novo").addEventListener("click", comecarFase);
-  $("casa").addEventListener("click", irParaInicio);
+  $("festa-casa").addEventListener("click", abrirAlfabeto);
+  $("festa-de-novo").addEventListener("click", () => comecar(0));
+  $("festa-proxima").addEventListener("click", () => abrirPalavras(proximaLetra()));
+  $("casa").addEventListener("click", () => abrirPalavras(letraDaFase));
   $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
   $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
   window.addEventListener("resize", arrumar);

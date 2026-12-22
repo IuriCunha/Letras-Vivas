@@ -139,7 +139,7 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    /** No jogo, volta ao início; no início, sai do app. */
+    /** Volta uma tela; no início, sai do app. */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         tela.evaluateJavascript("window.jogo ? jogo.aoVoltar() : false") { tratado ->
@@ -166,6 +166,7 @@ class MainActivity : Activity() {
         val TIPOS = mapOf(
             "html" to "text/html", "css" to "text/css", "js" to "text/javascript",
             "json" to "application/json", "svg" to "image/svg+xml", "woff2" to "font/woff2",
+            "mp3" to "audio/mpeg",
         )
     }
 }

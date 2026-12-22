@@ -6,6 +6,11 @@ Jogo de alfabetização em português do Brasil, instalado por APK em celulares 
 
 Ajudar a criança a reconhecer letras, seus sons, sílabas e palavras, pelo **método fônico**: ao tocar uma letra, ela ouve o **som** da letra, e não o nome.
 
+Regras dos sons:
+- o som segue a posição na palavra: o C de CASA soa "k" e o S soa "z"; em ABELHA, L e H tocam juntos o som "lh";
+- consoantes que se prolongam são ditas esticadas (F, S, M...); as curtas (B, P, T...) levam um "â" bem breve, pois não existem sozinhas;
+- sílabas são ditas como sílabas, nunca soletradas.
+
 Princípios:
 - sem cronômetro e sem pontuação negativa;
 - o erro apenas devolve a letra ao lugar;
@@ -61,7 +66,7 @@ Cada etapa termina com um APK para teste.
 |---|---|---|---|
 | 1 | App abrindo no aparelho, ASA jogável, voz do Google | Instalar, ouvir, arrastar e encaixar | Aprovada |
 | 2 | Ciclo completo da fase A: sílabas, animação, frase, comemoração | Sílabas, figuras, frase e botões | Aprovada, com correção de sons pedida |
-| 3 | Sons pelo método fônico, painel do alfabeto e fases B a F | Som de cada letra e sílaba, painel, fases novas | Em andamento |
+| 3 | Sons pelo método fônico, painel do alfabeto e fases B a F | Som de cada letra e sílaba, painel, fases novas | Pronta, aguardando teste |
 | 4 | Fases G a P | Sons, figuras e frases novas | A fazer |
 | 5 | Fases Q a Z | Sons, figuras e frases novas | A fazer |
 | 6 | Nível 2, com palavras maiores | Leitura e encaixe de palavras longas | A fazer |
@@ -82,12 +87,14 @@ Cada etapa termina com um APK para teste.
 |---|---|
 | Jogo (HTML, CSS, JavaScript) | `app/src/main/assets/www/` |
 | Palavras, sílabas e frases | `app/src/main/assets/www/palavras.json` |
+| Sons das letras e sílabas | `app/src/main/assets/www/sons/`, gerados por `ferramentas/gerar_sons.py` |
 | Figuras (SVG) | `app/src/main/assets/www/imagens/` |
 | App Android (tela cheia e voz) | `app/src/main/java/app/letrasvivas/` |
 | Licenças e autores | `CREDITOS.md` |
 
 - Android 7 ou superior, na horizontal, com layout que se adapta à tela.
 - O app não pede nenhuma permissão, nem a de internet.
+- Sons das letras e sílabas ficam dentro do app, porque a voz do Google soletra sílabas soltas (dizia "l-h-a") e não faz o som puro das letras. Se faltar um som, a voz do aparelho é usada como reserva.
 - Palavras e frases usam a voz do Google do aparelho. Ela pode usar a internet para soar melhor e funciona offline com a voz instalada.
 
 ## 7. Atualizações

@@ -1,23 +1,86 @@
 {
   "letras": {
     "A": "á", "B": "bê", "C": "cê", "D": "dê", "E": "é", "F": "éfe", "G": "gê",
-    "H": "agá", "I": "i", "J": "jóta", "K": "cá", "L": "éle", "M": "ême",
-    "N": "êne", "O": "ó", "P": "pê", "Q": "quê", "R": "érre", "S": "ésse",
-    "T": "tê", "U": "u", "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê",
-    "Ã": "á til"
+    "H": "agá", "I": "i", "J": "jóta", "K": "cá", "L": "éle", "M": "ême", "N": "êne",
+    "O": "ó", "P": "pê", "Q": "quê", "R": "érre", "S": "ésse", "T": "tê", "U": "u",
+    "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê", "Ã": "á til"
   },
   "palavras": [
     {
-      "palavra": "ASA", "nivel": 1, "silabas": ["A", "SA"], "falaSilabas": ["á", "za"],
+      "palavra": "ASA", "nivel": 1, "silabas": ["A", "SA"], "falaSilabas": ["a", "za"],
       "frase": "O pássaro bate a asa.", "imagem": "asa.svg", "animacao": "balancar"
     },
     {
-      "palavra": "AVIÃO", "nivel": 1, "silabas": ["A", "VI", "ÃO"], "falaSilabas": ["á", "vi", "ão"],
+      "palavra": "AVIÃO", "nivel": 1, "silabas": ["A", "VI", "ÃO"],
       "frase": "O avião voa no céu.", "imagem": "aviao.svg", "animacao": "voar"
     },
     {
-      "palavra": "ABELHA", "nivel": 1, "silabas": ["A", "BE", "LHA"], "falaSilabas": ["á", "bê", "lha"],
+      "palavra": "ABELHA", "nivel": 1, "silabas": ["A", "BE", "LHA"],
       "frase": "A abelha voa até a flor.", "imagem": "abelha.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "BOLA", "nivel": 1, "silabas": ["BO", "LA"], "falaSilabas": ["bó", "la"],
+      "frase": "A bola pula alto.", "imagem": "bola.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "BOLO", "nivel": 1, "silabas": ["BO", "LO"],
+      "frase": "O bolo é de morango.", "imagem": "bolo.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "BANANA", "nivel": 1, "silabas": ["BA", "NA", "NA"],
+      "frase": "A banana é doce.", "imagem": "banana.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "BONECA", "nivel": 1, "silabas": ["BO", "NE", "CA"], "falaSilabas": ["bo", "né", "ca"],
+      "frase": "A boneca dança.", "imagem": "boneca.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "CASA", "nivel": 1, "silabas": ["CA", "SA"], "falaSilabas": ["ca", "za"],
+      "frase": "A casa tem uma porta.", "imagem": "casa.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "COPO", "nivel": 1, "silabas": ["CO", "PO"], "falaSilabas": ["có", "po"],
+      "frase": "O copo tem suco.", "imagem": "copo.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "CAMA", "nivel": 1, "silabas": ["CA", "MA"],
+      "frase": "A cama é macia.", "imagem": "cama.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "DADO", "nivel": 1, "silabas": ["DA", "DO"],
+      "frase": "O dado rola na mesa.", "imagem": "dado.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "DEDO", "nivel": 1, "silabas": ["DE", "DO"],
+      "frase": "O dedo aponta para cima.", "imagem": "dedo.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "DENTE", "nivel": 1, "silabas": ["DEN", "TE"],
+      "frase": "O dente está limpo.", "imagem": "dente.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "EMA", "nivel": 1, "silabas": ["E", "MA"],
+      "frase": "A ema corre no campo.", "imagem": "ema.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "ESCOVA", "nivel": 1, "silabas": ["ES", "CO", "VA"],
+      "frase": "A escova limpa o dente.", "imagem": "escova.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "ESCADA", "nivel": 1, "silabas": ["ES", "CA", "DA"],
+      "frase": "A escada é alta.", "imagem": "escada.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "FOCA", "nivel": 1, "silabas": ["FO", "CA"], "falaSilabas": ["fó", "ca"],
+      "frase": "A foca brinca com a bola.", "imagem": "foca.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "FADA", "nivel": 1, "silabas": ["FA", "DA"],
+      "frase": "A fada voa no jardim.", "imagem": "fada.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "FITA", "nivel": 1, "silabas": ["FI", "TA"],
+      "frase": "A fita é vermelha.", "imagem": "fita.svg", "animacao": "balancar"
     }
   ]
 }
