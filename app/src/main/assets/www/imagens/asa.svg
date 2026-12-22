@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" stroke="#26415a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    .asa { transform-origin: 190px 165px; animation: bater .7s ease-in-out infinite alternate; }
+    @keyframes bater { from { transform: rotate(-12deg); } to { transform: rotate(28deg) scaleY(.8); } }
+  </style>
+  <path d="M112 178 38 150l14 34-22 26 84-2z" fill="#1c86d1"/>
+  <path d="M96 190c10-46 62-72 116-66 14-34 44-52 76-48 34 4 54 32 50 64-6 66-62 106-128 106-60 0-104-22-114-56z" fill="#4fb3f0"/>
+  <path d="M176 238c50 8 104-10 130-54-16-8-44 0-66 14s-44 28-64 40z" fill="#fff1c9" stroke="none"/>
+  <path d="M334 118l44 14-42 18z" fill="#ffb020"/>
+  <circle cx="298" cy="118" r="12" fill="#26415a" stroke="none"/><circle cx="302" cy="113" r="4" fill="#fff" stroke="none"/>
+  <path d="M190 246v28m-14 0h28M228 244v28m-14 0h28" fill="none"/>
+  <g class="asa">
+    <path d="M232 168C226 110 176 50 84 22c-6 24 0 40 12 52-14 2-20 6-26 12 6 20 18 32 34 38-10 4-14 8-18 14 26 38 92 62 146 30z" fill="#ffd23f"/>
+    <path d="M118 74c30 14 54 34 70 58M112 122c22 4 42 12 60 26" fill="none" stroke="#e8871e"/>
+  </g>
+</svg>

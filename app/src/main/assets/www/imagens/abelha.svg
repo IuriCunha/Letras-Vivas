@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" stroke="#26415a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    .asa { transform-origin: 196px 128px; animation: zum .12s linear infinite alternate; }
+    @keyframes zum { from { transform: scaleY(1); } to { transform: scaleY(.78); } }
+  </style>
+  <defs><clipPath id="corpo"><ellipse cx="180" cy="186" rx="116" ry="80"/></clipPath></defs>
+  <path d="M70 176 30 188l42 14z" fill="#26415a"/>
+  <ellipse cx="180" cy="186" rx="116" ry="80" fill="#ffd23f"/>
+  <g clip-path="url(#corpo)" fill="#26415a" stroke="none"><path d="M96 90h32v200H96zM160 90h32v200h-32zM224 90h28v200h-28z"/></g>
+  <ellipse cx="180" cy="186" rx="116" ry="80" fill="none"/>
+  <g class="asa" fill="#e4f7ff"><ellipse cx="150" cy="78" rx="38" ry="60" transform="rotate(-24 150 78)"/><ellipse cx="214" cy="74" rx="38" ry="60" transform="rotate(16 214 74)"/></g>
+  <path d="M290 116c0-26 10-42 26-48M326 120c4-22 16-34 32-36" fill="none"/>
+  <circle cx="318" cy="66" r="8" fill="#26415a"/><circle cx="361" cy="83" r="8" fill="#26415a"/>
+  <circle cx="306" cy="172" r="58" fill="#ffd23f"/>
+  <g stroke="none" fill="#26415a"><circle cx="292" cy="162" r="10"/><circle cx="334" cy="162" r="10"/></g>
+  <g stroke="none" fill="#fff"><circle cx="295" cy="158" r="3.5"/><circle cx="337" cy="158" r="3.5"/></g>
+  <g stroke="none" fill="#f58c7a"><circle cx="276" cy="184" r="9"/><circle cx="346" cy="184" r="8"/></g>
+  <path d="M300 188q14 16 28 0" fill="none"/>
+</svg>

@@ -3,9 +3,21 @@
     "A": "á", "B": "bê", "C": "cê", "D": "dê", "E": "é", "F": "éfe", "G": "gê",
     "H": "agá", "I": "i", "J": "jóta", "K": "cá", "L": "éle", "M": "ême",
     "N": "êne", "O": "ó", "P": "pê", "Q": "quê", "R": "érre", "S": "ésse",
-    "T": "tê", "U": "u", "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê"
+    "T": "tê", "U": "u", "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê",
+    "Ã": "á til"
   },
   "palavras": [
-    { "palavra": "ASA", "nivel": 1 }
+    {
+      "palavra": "ASA", "nivel": 1, "silabas": ["A", "SA"], "falaSilabas": ["á", "za"],
+      "frase": "O pássaro bate a asa.", "imagem": "asa.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "AVIÃO", "nivel": 1, "silabas": ["A", "VI", "ÃO"], "falaSilabas": ["á", "vi", "ão"],
+      "frase": "O avião voa no céu.", "imagem": "aviao.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "ABELHA", "nivel": 1, "silabas": ["A", "BE", "LHA"], "falaSilabas": ["á", "bê", "lha"],
+      "frase": "A abelha voa até a flor.", "imagem": "abelha.svg", "animacao": "voar"
+    }
   ]
 }

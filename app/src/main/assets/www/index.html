@@ -29,6 +29,8 @@
 </main>
 
 <main id="palco" class="tela" hidden>
+  <div id="cena" hidden><img id="imagem" alt=""></div>
+  <p id="frase" hidden></p>
   <div id="area"></div>
   <button id="casa" class="botao" aria-label="Início">
     <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
@@ -36,9 +38,25 @@
   <button id="ouvir" class="botao" aria-label="Ouvir a palavra">
     <svg viewBox="0 0 100 100"><path d="M20 40v20h14l20 17V23L34 40z"/><path class="traco" d="M65 37q10 13 0 26M75 28q18 22 0 44"/></svg>
   </button>
-  <button id="de-novo" class="botao grande" aria-label="Jogar de novo" hidden>
+  <button id="de-novo" class="botao" aria-label="Repetir a palavra" hidden>
     <svg viewBox="0 0 100 100"><path class="traco" d="M72 36A27 27 0 1 0 77 54"/><path d="M80 20v24H56z"/></svg>
   </button>
+  <button id="proxima" class="botao" aria-label="Continuar" hidden>
+    <svg viewBox="0 0 100 100"><path d="M22 41h28V22l32 28-32 28V59H22z"/></svg>
+  </button>
+</main>
+
+<main id="festa" class="tela" hidden>
+  <h2>Muito bem!</h2>
+  <div id="figuras"></div>
+  <div>
+    <button id="festa-casa" class="botao medio" aria-label="Início">
+      <svg viewBox="0 0 100 100"><path d="M50 20 20 48h9v30h15V60h12v18h15V48h9z"/></svg>
+    </button>
+    <button id="festa-de-novo" class="botao medio" aria-label="Jogar de novo">
+      <svg viewBox="0 0 100 100"><path class="traco" d="M72 36A27 27 0 1 0 77 54"/><path d="M80 20v24H56z"/></svg>
+    </button>
+  </div>
 </main>
 <script src="jogo.js"></script>
 </body>

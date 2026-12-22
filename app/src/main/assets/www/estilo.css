@@ -9,8 +9,8 @@ body {
 [hidden] { display: none !important; }
 #fundo, .tela { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
-#inicio { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 5vw; text-align: center; }
-h1 { font-size: 18vh; font-size: min(18vh, 13vw); line-height: 1.1; color: #fff; -webkit-text-stroke: .16em #26415a; paint-order: stroke fill; margin-bottom: 5vh; }
+#inicio, #festa { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 5vw; text-align: center; }
+h1, h2 { font-size: 18vh; font-size: min(18vh, 13vw); line-height: 1.1; color: #fff; -webkit-text-stroke: .16em #26415a; paint-order: stroke fill; margin-bottom: 5vh; }
 h1 span:first-child { color: #ffd23f; }
 
 .botao {
@@ -28,7 +28,39 @@ h1 span:first-child { color: #ffd23f; }
 #casa, #ouvir { position: absolute; top: 16px; background: #26415a; }
 #casa { left: 16px; left: calc(16px + env(safe-area-inset-left)); }
 #ouvir { right: 16px; right: calc(16px + env(safe-area-inset-right)); }
-#de-novo { position: absolute; left: 50%; top: 5vh; margin-left: -13vh; width: 26vh; height: 26vh; min-width: 0; min-height: 0; max-width: none; max-height: none; }
+#de-novo, #proxima { position: absolute; top: 30%; width: 88px; height: 88px; }
+#de-novo { left: 16px; left: calc(16px + env(safe-area-inset-left)); background: #1c86d1; }
+#proxima { right: 16px; right: calc(16px + env(safe-area-inset-right)); animation: convite 1.2s ease-in-out infinite; }
+@keyframes convite { 50% { transform: scale(1.12); } }
+
+/* Significado: figura em cima, palavra no meio e frase embaixo (alturas usadas em arrumar) */
+#cena { position: absolute; top: 3%; left: 120px; right: 120px; height: 55%; animation: surgir .5s ease-out; }
+#cena img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@keyframes surgir { from { transform: scale(.2); opacity: 0; } }
+#frase {
+  position: absolute; left: 4%; right: 4%; bottom: 3%; height: 13%; display: flex; align-items: center; justify-content: center;
+  font-size: 9vh; font-size: min(9vh, 4.6vw); white-space: pre; color: #26415a;
+}
+#frase b { color: #c22a18; }
+
+/* Animações que podem ser usadas em "animacao" no palavras.json */
+.pular { animation: pular .8s ease-in-out infinite; }
+.girar { animation: girar 2.4s linear infinite; }
+.balancar { animation: balancar 1.4s ease-in-out infinite alternate; }
+.voar { animation: voar 3s ease-in-out infinite; }
+.crescer { animation: crescer 1.6s ease-in-out infinite alternate; }
+@keyframes pular { 50% { transform: translateY(-10%); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes balancar { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes voar { 0%, 100% { transform: translate(-7%, 4%) rotate(3deg); } 50% { transform: translate(7%, -4%) rotate(-5deg); } }
+@keyframes crescer { from { transform: scale(.8); } to { transform: scale(1); } }
+
+#festa h2 { margin-bottom: 2vh; color: #ffd23f; }
+#figuras { display: flex; justify-content: center; width: 100%; height: 34vh; margin-bottom: 4vh; }
+#figuras img { flex: 0 1 28%; min-width: 0; height: 100%; object-fit: contain; animation: pular .8s ease-in-out infinite; }
+#figuras img:nth-child(2n) { animation-delay: -.4s; }
+.botao.medio { display: inline-block; width: 26vh; height: 26vh; max-width: 180px; max-height: 180px; margin: 0 3vw; }
+#festa-casa { background: #26415a; }
 
 /* Letras e contornos: posicionados pelo jogo com transform */
 #area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -38,10 +70,12 @@ h1 span:first-child { color: #ffd23f; }
 .contorno text { fill: #e6f6ee; stroke: #26415a; stroke-width: 4; stroke-dasharray: 9 6; }
 .letra { z-index: 2; cursor: grab; touch-action: none; }
 .letra text { stroke: #fff; stroke-width: 12; }
-.letra.anda { transition: transform .55s cubic-bezier(.3, 1.3, .6, 1); }
+.letra.anda { transition: transform .55s cubic-bezier(.3, 1.3, .6, 1), opacity .2s; }
 .letra.pega { z-index: 4; }
 .letra.pega svg { transform: scale(1.12); }
+.letra { transform-origin: 0 0; }
 .letra.fixa { z-index: 1; cursor: default; }
+.letra.apagada { opacity: .35; }
 .letra svg { transition: transform .15s; }
 .pulo svg { animation: pulo .5s; }
 @keyframes pulo { 40% { transform: translateY(-16%) scale(1.1); } }

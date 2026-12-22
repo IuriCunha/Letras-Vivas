@@ -61,11 +61,14 @@
 
   /* ---------- Jogo ---------- */
   let dados = null;
-  let palavra = "";
+  let fila = [];       // palavras da fase atual
+  let atual = 0;       // posição na fila
+  let palavra = null;  // item do palavras.json
   let letras = [];     // { el, letra, contorno, casa: {x, y}, u, v }
   let contornos = [];  // { el, letra, x, y, ocupado }
   let lado = 0;        // tamanho de cada letra
-  let fase = "inicio"; // inicio | mostrando | montando | completa
+  let fase = "inicio"; // inicio | mostrando | montando | silabas | cena | festa
+  let narrando = false; // durante a narração, toques não interrompem a fala
   let partida = 0;     // muda ao sair ou recomeçar; passos atrasados da partida antiga param
 
   function desenho(letra, cor) {
@@ -79,7 +82,7 @@
     $("area").appendChild(el);
     return el;
   }
-  function mover(el, x, y) { el.style.transform = "translate(" + x + "px," + y + "px)"; }
+  function mover(el, x, y, escala) { el.style.transform = "translate(" + x + "px," + y + "px) scale(" + (escala || 1) + ")"; }
 
   function embaralhar(lista) {
     for (let i = lista.length - 1; i > 0; i--) {
@@ -89,13 +92,31 @@
     return lista;
   }
 
+  // Palavra montada: separada em sílabas ou, na cena, menor e acima da frase.
+  function arrumarMontada(L, A) {
+    const n = letras.length, espaco = fase === "silabas" ? 0.45 : 0;
+    const vaos = espaco * (palavra.silabas.length - 1);
+    const novo = Math.min(lado, (L * 0.94) / (n + vaos), fase === "cena" ? A * 0.24 : lado);
+    const inicioX = (L - novo * (n + vaos)) / 2;
+    const y = fase === "cena" ? A * 0.6 : contornos[0].y + (lado - novo) / 2;
+    letras.forEach((l) => {
+      const i = contornos.indexOf(l.contorno);
+      mover(l.el, inicioX + novo * (i + espaco * silabaDa(i)), y, novo / lado);
+    });
+  }
+  function silabaDa(posicao) {
+    let fim = 0;
+    return palavra.silabas.findIndex((s) => (fim += s.length) > posicao);
+  }
+
   // Recalcula tudo pelo tamanho da tela: contornos embaixo, letras espalhadas em cima.
   function arrumar() {
     if (!letras.length) return;
     const L = $("area").clientWidth, A = $("area").clientHeight, n = letras.length;
-    const linhas = n > 5 ? 2 : 1;
     const margem = 112; // espaço dos botões nos cantos de cima
-    lado = Math.min((L * 0.9) / n, (L - 2 * margem) / Math.ceil(n / linhas), A * (linhas === 1 ? 0.4 : 0.29), 300);
+    const ladoCom = (k) => Math.min((L * 0.9) / n, (L - 2 * margem) / Math.ceil(n / k), A * (k === 1 ? 0.4 : 0.29), 300);
+    const linhas = ladoCom(2) > ladoCom(1) ? 2 : 1;
+    lado = ladoCom(linhas);
 
     const inicioX = (L - lado * n) / 2, contornoY = A * 0.95 - lado;
     contornos.forEach((c, i) => {
@@ -116,22 +137,37 @@
         y: A * 0.04 + linha * altura + l.v * folgaY,
       };
       l.el.style.width = l.el.style.height = lado + "px";
+      if (fase === "silabas" || fase === "cena") return; // posicionadas por arrumarMontada
       if (l.contorno) mover(l.el, l.contorno.x, l.contorno.y);
       else if (fase === "mostrando") { const c = contornos[l.ordem]; mover(l.el, c.x, (A - lado) / 2); }
       else mover(l.el, l.casa.x, l.casa.y);
     });
+    if (fase === "silabas" || fase === "cena") arrumarMontada(L, A);
   }
 
-  async function comecar() {
+  function mostrarTela(id) {
+    ["inicio", "palco", "festa"].forEach((t) => { $(t).hidden = t !== id; });
+  }
+  const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
+
+  function comecarFase() {
+    fila = dados.palavras.filter((p) => p.nivel === 1 && p.palavra[0] === "A");
+    comecar(0);
+  }
+
+  async function comecar(posicao) {
     const minha = ++partida;
-    palavra = dados.palavras[0].palavra;
+    atual = posicao;
+    palavra = fila[atual];
+    narrando = false;
     fase = "mostrando";
-    $("inicio").hidden = true;
-    $("palco").hidden = false;
-    $("de-novo").hidden = true;
+    mostrarTela("palco");
+    ["de-novo", "proxima", "cena", "frase"].forEach((id) => { $(id).hidden = true; });
+    $("imagem").src = "imagens/" + palavra.imagem; // já carrega para a cena
+    $("imagem").className = palavra.animacao;
     $("area").innerHTML = "";
 
-    const todas = palavra.split("");
+    const todas = palavra.palavra.split("");
     const vagas = embaralhar(todas.map((_, i) => i));
     contornos = todas.map((letra) => ({ el: criar("contorno", letra), letra: letra, ocupado: false }));
     letras = todas.map((letra, i) => ({
@@ -144,7 +180,7 @@
 
     await espera(400);
     if (minha !== partida) return;
-    await Promise.all([falar(palavra.toLowerCase()), espera(1300)]);
+    await Promise.all([falar(falaDaPalavra()), espera(1300)]);
     if (minha !== partida) return;
 
     fase = "montando";
@@ -156,7 +192,7 @@
   function prepararArrasto(l) {
     let dedo = null, dx = 0, dy = 0, x = 0, y = 0;
     l.el.addEventListener("pointerdown", (ev) => {
-      if (fase === "mostrando" || dedo !== null) return;
+      if (fase === "mostrando" || narrando || dedo !== null) return;
       falar(dados.letras[l.letra] || l.letra, true);
       if (l.contorno) { pular(l.el); return; }
       dedo = ev.pointerId;
@@ -215,27 +251,88 @@
 
   async function completar() {
     const minha = partida;
-    fase = "completa";
+    narrando = true;
     await espera(700);
     if (minha !== partida) return;
     tocarNotas([523, 659, 784, 1047]);
     letras.forEach((l) => { pular(l.el); estrelas(l.contorno.x + lado / 2, l.contorno.y + lado / 2, 10); });
     await espera(500);
     if (minha !== partida) return;
-    await falar(palavra.toLowerCase());
+
+    // Sílabas, uma por vez: BO - LA
+    fase = "silabas";
+    contornos.forEach((c) => { c.el.hidden = true; });
+    arrumar();
+    await espera(600);
+    for (let s = 0; s < palavra.silabas.length; s++) {
+      if (minha !== partida) return;
+      letras.forEach((l) => {
+        const daVez = silabaDa(contornos.indexOf(l.contorno)) === s;
+        l.el.classList.toggle("apagada", !daVez);
+        if (daVez) pular(l.el);
+      });
+      const falas = palavra.falaSilabas || palavra.silabas.map((t) => t.toLowerCase());
+      await Promise.all([falar(falas[s], true), espera(900)]);
+    }
     if (minha !== partida) return;
+
+    // Palavra inteira e significado
+    letras.forEach((l) => l.el.classList.remove("apagada"));
+    fase = "cena";
+    arrumar();
+    $("cena").hidden = false;
+    await Promise.all([falar(falaDaPalavra()), espera(1000)]);
+    if (minha !== partida) return;
+    mostrarFrase();
+    await Promise.all([falar(palavra.frase), espera(1500)]);
+    if (minha !== partida) return;
+    narrando = false;
     $("de-novo").hidden = false;
+    $("proxima").hidden = false;
+  }
+
+  // Frase em maiúsculas, com a palavra em destaque.
+  function mostrarFrase() {
+    const partes = palavra.frase.toUpperCase().split(/([A-ZÀ-Ý]+)/);
+    $("frase").textContent = "";
+    partes.forEach((texto) => {
+      const el = document.createElement(texto === palavra.palavra ? "b" : "span");
+      el.textContent = texto;
+      $("frase").appendChild(el);
+    });
+    $("frase").hidden = false;
+  }
+
+  async function festejar() {
+    const minha = ++partida;
+    fase = "festa";
+    limparArea();
+    $("figuras").innerHTML = "";
+    fila.forEach((p) => {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = "imagens/" + p.imagem;
+      $("figuras").appendChild(img);
+    });
+    mostrarTela("festa");
+    tocarNotas([523, 659, 784, 1047, 784, 1047]);
+    await espera(700);
+    if (minha === partida) falar("Muito bem!");
+  }
+
+  function limparArea() {
+    letras = [];
+    contornos = [];
+    $("area").innerHTML = "";
   }
 
   function irParaInicio() {
     partida++;
     fase = "inicio";
     calar();
-    letras = [];
-    contornos = [];
-    $("area").innerHTML = "";
-    $("palco").hidden = true;
-    $("inicio").hidden = false;
+    narrando = false;
+    limparArea();
+    mostrarTela("inicio");
   }
 
   /* ---------- Chamadas feitas pelo app Android ---------- */
@@ -245,10 +342,13 @@
     aoVoltar: () => { if (fase === "inicio") return false; irParaInicio(); return true; },
   };
 
-  $("jogar").addEventListener("click", () => { if (dados) comecar(); });
-  $("de-novo").addEventListener("click", comecar);
+  $("jogar").addEventListener("click", () => { if (dados) comecarFase(); });
+  $("de-novo").addEventListener("click", () => comecar(atual));
+  $("proxima").addEventListener("click", () => { if (atual + 1 < fila.length) comecar(atual + 1); else festejar(); });
+  $("festa-casa").addEventListener("click", irParaInicio);
+  $("festa-de-novo").addEventListener("click", comecarFase);
   $("casa").addEventListener("click", irParaInicio);
-  $("ouvir").addEventListener("click", () => { if (fase !== "mostrando") falar(palavra.toLowerCase()); });
+  $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
   $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
   window.addEventListener("resize", arrumar);
 
