@@ -17,11 +17,12 @@ import onnxruntime as ort
 
 WWW = Path(__file__).resolve().parent.parent / "app/src/main/assets/www"
 SR = 22050
+RITMO = 0.72  # velocidade final de sílabas, vogais e consoantes curtas (1 = original)
 
 VOGAIS = {"a": "a", "á": "a", "â": "a", "ã": "ɐ̃", "e": "e", "ê": "e", "é": "ɛ", "i": "i", "í": "i", "y": "i",
           "o": "o", "ô": "o", "ó": "ɔ", "õ": "õ", "u": "u", "ú": "u", "w": "u"}
-# LH: esta voz pronuncia "lj" melhor do que "ʎ" em sílaba solta.
-CONSOANTES = [("lh", "lj"), ("nh", "ɲ"), ("ch", "ʃ"), ("rr", "x"), ("ss", "s"), ("b", "b"), ("d", "d"), ("f", "f"),
+# LH e NH: esta voz pronuncia "lj" e "nj" melhor do que "ʎ" e "ɲ" em sílaba solta.
+CONSOANTES = [("lh", "lj"), ("nh", "nj"), ("ch", "ʃ"), ("rr", "x"), ("ss", "s"), ("b", "b"), ("d", "d"), ("f", "f"),
               ("j", "ʒ"), ("k", "k"), ("q", "k"), ("l", "l"), ("m", "m"), ("n", "n"), ("p", "p"), ("s", "s"), ("ç", "s"),
               ("t", "t"), ("v", "v"), ("x", "ʃ"), ("z", "z"), ("h", "")]
 # Sons das letras: consoantes que se prolongam e consoantes curtas (com um "â" breve).
@@ -37,28 +38,35 @@ def nome_arquivo(texto):
 
 
 def ipa_da_silaba(s):
-    if s == "ão":
-        return "ˈɐ̃ʊ̃"
-    s = re.sub(r"c(?=[eéêií])", "s", s).replace("qu", "k").replace("c", "k") if "ch" not in s else s
+    if "ch" not in s:
+        s = re.sub(r"c(?=[eéêií])", "s", s).replace("c", "k")
+    s = re.sub(r"qu(?=[eéêií])", "k", s)
+    s = re.sub(r"[qg]u(?=[aáãoó])", lambda m: m[0][0].replace("q", "k") + "w", s)
     saida, i = "", 0
     while i < len(s):
-        if s[i] in VOGAIS:
-            ditongo = s[i] in "iu" and i > 0 and s[i - 1] in VOGAIS
-            saida += {"i": "ɪ", "u": "ʊ"}[s[i]] if ditongo else ("" if "ˈ" in saida else "ˈ") + VOGAIS[s[i]]
+        c, depois = s[i], s[i + 1:i + 2]
+        if s.startswith("ão", i):
+            saida, i = saida + "ˈɐ̃ʊ̃", i + 2
+        elif s.startswith("em", i):
+            saida, i = saida + "ˈeɪm", i + 2
+        elif c in "iuyw" and depois and depois in VOGAIS and "ˈ" not in saida and not (c == "i" and depois == "u"):
+            saida, i = saida + ("j" if c in "iy" else "w"), i + 1  # IO, UÓ: vogal de apoio
+        elif c in VOGAIS:
+            if "ˈ" in saida:
+                saida += {"i": "ɪ", "u": "ʊ", "a": "ɐ"}.get(c, VOGAIS[c])
+            else:
+                nasal = "\u0303" if c in "aeou" and depois in ("m", "n") and s[i + 2:i + 3] != "h" else ""
+                saida += "ˈ" + ("ɐ" if c == "a" and nasal else VOGAIS[c]) + nasal
             i += 1
-        elif s[i] == "g":
-            saida += "ʒ" if s[i + 1:i + 2] in tuple("eéêií") else "ɡ"
-            i += 1
-        elif s[i] == "r" and s[i:i + 2] != "rr":
-            saida += "ɾ"  # som de R forte: escrever "rr" na fala
-            i += 1
-        elif s[i] == "l" and i == len(s) - 1:
-            saida += "w"
-            i += 1
+        elif c == "g":
+            saida, i = saida + ("ʒ" if depois in tuple("eéêií") else "ɡ"), i + 1
+        elif c == "r" and depois != "r":
+            saida, i = saida + "ɾ", i + 1  # som de R forte: escrever "rr" na fala
+        elif c == "l" and i == len(s) - 1:
+            saida, i = saida + "w", i + 1
         else:
-            letras, som = next(c for c in CONSOANTES if s.startswith(c[0], i))
-            saida += som
-            i += len(letras)
+            letras, som = next(k for k in CONSOANTES if s.startswith(k[0], i))
+            saida, i = saida + som, i + len(letras)
     # "ô" solto fica mais claro com um "u" breve no fim (BO, LO).
     return saida + "ʊ" if saida.endswith("ˈo") and len(saida) > 2 else saida
 
@@ -86,36 +94,44 @@ class Voz:
         return audio.squeeze(), [(p, t[2 + 2 * i], t[4 + 2 * i]) for i, p in enumerate(ipa)]
 
 
-def aparar(x, limite=0.012, entrada=0.004):
+def aparar(x, limite=0.012, entrada=0.004, inicio=True):
     """Tira o silêncio das pontas, iguala o volume e suaviza o começo e o fim."""
     n = SR // 200
     energia = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, max(1, len(x) - n), n)])
     vivos = np.where(energia > limite * energia.max() + 1e-5)[0]
-    x = x[max(0, vivos[0] - 3) * n:(vivos[-1] + 5) * n].copy()
+    x = x[(max(0, vivos[0] - 3) if inicio else 0) * n:(vivos[-1] + 5) * n].copy()
     a, b = min(len(x) // 4, int(entrada * SR)), min(len(x) // 3, SR // 50)
     x[:a] *= np.linspace(0, 1, a)
     x[-b:] *= np.linspace(1, 0, b)
     return x / np.abs(x).max() * 0.85
 
 
+def desacelerar(x):
+    """Deixa a fala mais calma, sem mudar o tom."""
+    return esticar(x, len(x) / SR / RITMO)
+
+
 def recorte_silaba(voz, ipa, tentativa):
     lentidao = (1.15, 1.35, 1.55)[tentativa % 3]
-    entrada = 0.05 if ipa[0] == "ˈ" else 0.004  # vogal começa suave, sem estalo
-    # Alterna: no início de uma palavra, cortando no silêncio do "p" seguinte / após uma pausa /
-    # logo depois de uma vogal (melhor para LH, NH, R).
-    if tentativa % 5 < 2:
+    vogal = ipa[0] == "ˈ"
+    # Vogal começa suave, sem estalo; consoante mantém o começo, que pode ser bem fraco (R, P, NH).
+    op = {"entrada": 0.05 if vogal else 0.004, "inicio": vogal}
+    antes = SR // 20 if vogal else SR // 100
+    # Alterna: após uma pausa / logo depois de uma vogal (melhor para LH, NH, R) /
+    # no início de uma palavra, cortando antes do "p" seguinte.
+    if tentativa % 5 > 2:
         audio, al = voz.falar(f"ˈa, {ipa}pɐ, ˈa.", lentidao)
         ini = next(f for p, _, f in al if p == ",")
         fim = [i for p, i, _ in al if p == "p"][-1]
-        return aparar(audio[ini - SR // 20:fim + SR // 100], entrada=entrada)
-    if tentativa % 5 < 4:
+        return aparar(audio[ini - antes:fim - SR // 30], **op)  # sem o fechar dos lábios
+    if tentativa % 5 < 2:
         frase, alvo = f"ˈa, {ipa}, {ipa}, ˈa.", 2
         audio, al = voz.falar(frase, lentidao)
         v = [k for k, (p, _, _) in enumerate(al) if p == ","]
-        return aparar(audio[al[v[alvo - 1]][2] - SR // 20:al[v[alvo]][2]], entrada=entrada)
+        return aparar(audio[al[v[alvo - 1]][2] - antes:al[v[alvo]][2]], **op)
     audio, al = voz.falar(f"ɐ{ipa}, ˈa.", lentidao)
     fim = next(k for k, (p, _, _) in enumerate(al) if p == ",")
-    return aparar(audio[al[1][1]:al[fim][2]], entrada=entrada)
+    return aparar(audio[al[1][1]:al[fim][2]], **op)
 
 
 def limpar(texto):
@@ -187,9 +203,9 @@ def som_da_letra(voz, letra):
         audio, al = voz.falar(f"ˈa{LONGAS[letra]}ˈa.", 3.5)
         _, i, f = al[2]
         folga = (f - i) // 6
-        x = esticar(audio[i + folga:f - folga], 0.75)
+        x = esticar(audio[i + folga:f - folga], 1.0)
         m = SR // 20
-        x = x[:int(0.6 * SR)].copy()
+        x = x[:int(0.85 * SR)].copy()
         x[:m] *= np.linspace(0, 1, m)
         x[-2 * m:] *= np.linspace(1, 0, 2 * m)
         return x / np.abs(x).max() * 0.7
@@ -236,6 +252,8 @@ def main():
                 if erro == 0:
                     break
             x, nota = melhor[2], f"erro {melhor[0]:.2f} ouvido {melhor[1]!r}"
+        if tipo == "silabas" or texto not in LONGAS:
+            x = desacelerar(x)
         salvar(x, destino)
         print(f"{tipo:8} {texto:5} {destino.name:10} {len(x) / SR:.2f}s {nota}", flush=True)
 

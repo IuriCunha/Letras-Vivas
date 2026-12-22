@@ -9,6 +9,7 @@ Ajudar a criança a reconhecer letras, seus sons, sílabas e palavras, pelo **m�
 Regras dos sons:
 - o som segue a posição na palavra: o C de CASA soa "k" e o S soa "z"; em ABELHA, L e H tocam juntos o som "lh";
 - consoantes que se prolongam são ditas esticadas (F, S, M...); as curtas (B, P, T...) levam um "â" bem breve, pois não existem sozinhas;
+- letras e sílabas são ditas devagar, com pausa entre elas (`RITMO` em `ferramentas/gerar_sons.py`);
 - sílabas são ditas como sílabas, nunca soletradas.
 
 Princípios:
@@ -35,6 +36,9 @@ No fim da fase há uma comemoração, com a opção de parar ou continuar.
 - **Nível 1:** 26 fases, de A a Z, com palavras de até 6 letras.
 - **Nível 2:** o alfabeto de novo, com palavras de 7 letras ou mais.
 - Todas as fases ficam liberadas.
+- **Seta vermelha:** fica sempre no mesmo lugar, à direita, e avança para a próxima palavra. Ela pulsa quando a palavra termina.
+- Quem toca em jogar começa em ASA e segue a sequência: nível 1 de A a Z e depois nível 2. O botão de quadradinhos abre o alfabeto para escolher outra letra; a estrela troca de nível.
+- Há comemoração ao fim de cada letra no nível 1 e a cada 4 palavras no nível 2.
 
 ### Nível 1
 
@@ -66,15 +70,15 @@ Cada etapa termina com um APK para teste.
 |---|---|---|---|
 | 1 | App abrindo no aparelho, ASA jogável, voz do Google | Instalar, ouvir, arrastar e encaixar | Aprovada |
 | 2 | Ciclo completo da fase A: sílabas, animação, frase, comemoração | Sílabas, figuras, frase e botões | Aprovada, com correção de sons pedida |
-| 3 | Sons pelo método fônico, painel do alfabeto e fases B a F | Som de cada letra e sílaba, painel, fases novas | Pronta, aguardando teste |
-| 4 | Fases G a P | Sons, figuras e frases novas | A fazer |
-| 5 | Fases Q a Z | Sons, figuras e frases novas | A fazer |
-| 6 | Nível 2, com palavras maiores | Leitura e encaixe de palavras longas | A fazer |
+| 3 | Sons pelo método fônico, painel do alfabeto e fases B a F | Som de cada letra e sílaba, painel, fases novas | Entregue; sons a ajustar |
+| 4 | Fases G a P | Sons, figuras e frases novas | Pronta, aguardando teste |
+| 5 | Fases Q a Z | Sons, figuras e frases novas | Pronta, aguardando teste |
+| 6 | Nível 2, com palavras maiores | Leitura e encaixe de palavras longas | Pronta, aguardando teste |
 | 7 | Área do adulto (voz, velocidade e volume), créditos e guia para gerar e instalar o APK | Ajustes e o guia completo | A fazer |
 
 ## 5. Forma de trabalho
 
-1. Uma etapa por vez. A próxima só começa depois do teste e da aprovação.
+1. Uma etapa por vez, com teste e aprovação. As etapas 4 a 6 foram reunidas a pedido, para testar todas as palavras juntas.
 2. Correções pedidas no teste entram na etapa seguinte, antes das novidades, ou em um APK extra se forem urgentes.
 3. Antes de cada entrega: teste automático com toques simulados em telas de celular e tablet, conferência das imagens e do APK assinado.
 4. O que não puder ser verificado sem um aparelho real, como o resultado da voz, é avisado na entrega.
@@ -101,4 +105,5 @@ Cada etapa termina com um APK para teste.
 
 - Um APK novo é instalado **por cima** do anterior, sem desinstalar, porque todos usam a mesma chave de assinatura.
 - A chave fica **fora do repositório**, guardada pelo responsável pelo projeto. Sem ela não é possível atualizar o app instalado.
-- Aviso automático de versão nova: proposta de usar GitHub Releases com o app Obtainium, aguardando confirmação.
+- Versões abertas para quem quiser baixar, pelo GitHub Releases. A publicação é feita pelo responsável pelo projeto. O app Obtainium avisa e baixa as novas.
+- O projeto não tem fins comerciais.

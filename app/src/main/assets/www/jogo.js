@@ -87,7 +87,8 @@
   // Som de cada letra conforme a posição na palavra: o C de CASA é "k", o S é "z",
   // e em ABELHA tanto o L quanto o H tocam "lh". null = letra muda.
   function sonsDaPalavra(p) {
-    const falas = falasDasSilabas(p);
+    // "rró" e "ssou" só reforçam o som da sílaba; aqui voltam a ter uma letra só.
+    const falas = falasDasSilabas(p).map((f) => f.replace(/^(rr|ss)/, (par) => par[0]));
     const t = p.silabas.map((s, i) => (falas[i].length === s.length ? falas[i] : s.toLowerCase())).join("");
     const vogal = /[aeiouáéíóúâêôãõyw]/, branda = /[eéêií]/;
     const pares = { lh: "lh", nh: "nh", ch: "x", rr: "rr", ss: "s" };
@@ -150,9 +151,10 @@
 
   /* ---------- Jogo ---------- */
   let dados = null;
+  let nivel = 1;       // nível mostrado no alfabeto
   let letraDaFase = "A";
-  let fila = [];       // palavras da fase atual
-  let atual = 0;       // posição na fila
+  let roteiro = [];    // todas as palavras, na ordem: nível 1 de A a Z, depois nível 2
+  let atual = 0;       // posição no roteiro
   let palavra = null;  // item do palavras.json
   let letras = [];     // { el, letra, contorno, casa: {x, y}, u, v }
   let contornos = [];  // { el, letra, x, y, ocupado }
@@ -237,13 +239,41 @@
 
   function mostrarTela(id) {
     ["inicio", "alfabeto", "palavras", "palco", "festa"].forEach((t) => { $(t).hidden = t !== id; });
+    $("proxima").hidden = id === "inicio";
+    convidar(id !== "palco");
   }
   const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
 
   /* Navegação: início > alfabeto > palavras da letra > jogo > festa */
   const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const corDaLetra = (letra) => CORES[ALFABETO.indexOf(letra) % CORES.length];
-  const palavrasDe = (letra) => dados.palavras.filter((p) => p.nivel === 1 && p.palavra[0] === letra);
+  const inicial = (p) => p.palavra[0].normalize("NFD")[0];
+  const palavrasDe = (n, letra) => roteiro.filter((p) => p.nivel === n && inicial(p) === letra);
+
+  // Cada palavra recebe um "lote": ao terminar um lote, há festa.
+  // No nível 1, o lote é a letra; no nível 2, grupos de 4 palavras.
+  function montarRoteiro() {
+    [1, 2].forEach((n) => {
+      let i = 0;
+      ALFABETO.forEach((letra) => {
+        dados.palavras.filter((p) => p.nivel === n && inicial(p) === letra).forEach((p) => {
+          p.lote = n === 1 ? "1" + letra : "2-" + Math.floor(i++ / 4);
+          roteiro.push(p);
+        });
+      });
+    });
+  }
+
+  // A seta avança sempre, do ponto em que a criança está.
+  function avancar() {
+    if (fase === "alfabeto") comecar(roteiro.findIndex((p) => p.nivel === nivel));
+    else if (fase === "palavras") comecar(roteiro.indexOf(palavrasDe(1, letraDaFase)[0]));
+    else if (fase === "cena" && !narrando && fimDoLote()) festejar();
+    else comecar((atual + 1) % roteiro.length);
+  }
+  const fimDoLote = () => atual + 1 === roteiro.length || roteiro[atual + 1].lote !== roteiro[atual].lote;
+  // Chama a atenção para a seta só quando é hora de avançar.
+  function convidar(sim) { $("proxima").classList.toggle("convida", sim); }
 
   function sair(novaFase) {
     partida++;
@@ -255,48 +285,62 @@
     mostrarTela(novaFase);
   }
 
+  const ESTRELA = "M50 18l9.5 21 23 2.5-17 15.5 4.8 22.5L50 68 29.7 79.5l4.8-22.5-17-15.5 23-2.5z";
   function abrirAlfabeto() {
-    if (!$("letras").children.length) {
-      ALFABETO.forEach((letra) => {
-        const b = document.createElement("button");
-        b.innerHTML = desenho(letra, corDaLetra(letra));
-        b.setAttribute("aria-label", "Letra " + letra);
-        b.disabled = !palavrasDe(letra).length;
-        b.addEventListener("click", () => abrirPalavras(letra));
-        $("letras").appendChild(b);
+    $("letras").innerHTML = "";
+    ALFABETO.forEach((letra) => {
+      const b = document.createElement("button"), lista = palavrasDe(nivel, letra);
+      b.innerHTML = desenho(letra, corDaLetra(letra));
+      b.setAttribute("aria-label", "Letra " + letra);
+      b.disabled = !lista.length;
+      b.addEventListener("click", () => {
+        if (nivel === 1) abrirPalavras(letra);
+        else comecar(roteiro.indexOf(lista[0]));
       });
-    }
+      $("letras").appendChild(b);
+    });
+    // Uma estrela no nível 1, duas no nível 2.
+    $("nivel").firstElementChild.innerHTML = nivel === 1
+      ? '<path d="' + ESTRELA + '"/>'
+      : '<path transform="translate(4 24) scale(.52)" d="' + ESTRELA + '"/><path transform="translate(44 24) scale(.52)" d="' + ESTRELA + '"/>';
     sair("alfabeto");
+  }
+
+  // Do jogo, volta aos cartões da letra (nível 1) ou ao alfabeto (nível 2).
+  function voltarDoJogo() {
+    if (palavra.nivel === 1) abrirPalavras(inicial(palavra));
+    else abrirAlfabeto();
   }
 
   function abrirPalavras(letra) {
     letraDaFase = letra;
-    fila = palavrasDe(letra);
     $("letra-da-fase").innerHTML = desenho(letra, corDaLetra(letra));
     $("cartoes").innerHTML = "";
-    fila.forEach((p, i) => {
+    palavrasDe(1, letra).forEach((p) => {
       const b = document.createElement("button"), img = document.createElement("img"), nome = document.createElement("span");
       img.src = "imagens/" + p.imagem;
       img.alt = "";
       nome.textContent = p.palavra;
       b.appendChild(img);
       b.appendChild(nome);
-      b.addEventListener("click", () => comecar(i));
+      b.addEventListener("click", () => comecar(roteiro.indexOf(p)));
       $("cartoes").appendChild(b);
     });
     sair("palavras");
     tocarLetra(letra, somPrincipal(letra));
   }
-  const proximaLetra = () => ALFABETO.slice(ALFABETO.indexOf(letraDaFase) + 1).find((l) => palavrasDe(l).length);
 
   async function comecar(posicao) {
     const minha = ++partida;
     atual = posicao;
-    palavra = fila[atual];
+    palavra = roteiro[atual];
+    nivel = palavra.nivel;
+    pararSom();
+    calar();
     narrando = false;
     fase = "mostrando";
     mostrarTela("palco");
-    ["de-novo", "proxima", "cena", "frase"].forEach((id) => { $(id).hidden = true; });
+    ["de-novo", "cena", "frase"].forEach((id) => { $(id).hidden = true; });
     $("imagem").src = "imagens/" + palavra.imagem; // já carrega para a cena
     $("imagem").className = palavra.animacao;
     $("area").innerHTML = "";
@@ -409,7 +453,8 @@
         if (daVez) pular(l.el);
       });
       const fala = falasDasSilabas(palavra)[s];
-      await Promise.all([tocarSom(caminhoSilaba(fala), reservaDaSilaba(fala)), espera(900)]);
+      await Promise.all([tocarSom(caminhoSilaba(fala), reservaDaSilaba(fala)), espera(1400)]);
+      await espera(250);
     }
     if (minha !== partida) return;
 
@@ -425,7 +470,7 @@
     if (minha !== partida) return;
     narrando = false;
     $("de-novo").hidden = false;
-    $("proxima").hidden = false;
+    convidar(true);
   }
 
   // Frase em maiúsculas, com a palavra em destaque.
@@ -445,13 +490,12 @@
     fase = "festa";
     limparArea();
     $("figuras").innerHTML = "";
-    fila.forEach((p) => {
+    roteiro.filter((p) => p.lote === roteiro[atual].lote).forEach((p) => {
       const img = document.createElement("img");
       img.alt = "";
       img.src = "imagens/" + p.imagem;
       $("figuras").appendChild(img);
     });
-    $("festa-proxima").hidden = !proximaLetra();
     mostrarTela("festa");
     tocarNotas([523, 659, 784, 1047, 784, 1047]);
     await espera(700);
@@ -473,25 +517,26 @@
       if (fase === "inicio") return false;
       if (fase === "alfabeto") sair("inicio");
       else if (fase === "palavras" || fase === "festa") abrirAlfabeto();
-      else abrirPalavras(letraDaFase);
+      else voltarDoJogo();
       return true;
     },
   };
 
-  $("jogar").addEventListener("click", () => { if (dados) abrirAlfabeto(); });
+  $("jogar").addEventListener("click", () => { if (dados) comecar(0); });
+  $("escolher").addEventListener("click", () => { if (dados) { nivel = 1; abrirAlfabeto(); } });
+  $("nivel").addEventListener("click", () => { nivel = 3 - nivel; abrirAlfabeto(); });
+  $("proxima").addEventListener("click", avancar);
   $("alfabeto-casa").addEventListener("click", () => sair("inicio"));
   $("palavras-volta").addEventListener("click", abrirAlfabeto);
   $("letra-da-fase").addEventListener("click", () => tocarLetra(letraDaFase, somPrincipal(letraDaFase)));
   $("de-novo").addEventListener("click", () => comecar(atual));
-  $("proxima").addEventListener("click", () => { if (atual + 1 < fila.length) comecar(atual + 1); else festejar(); });
   $("festa-casa").addEventListener("click", abrirAlfabeto);
-  $("festa-de-novo").addEventListener("click", () => comecar(0));
-  $("festa-proxima").addEventListener("click", () => abrirPalavras(proximaLetra()));
-  $("casa").addEventListener("click", () => abrirPalavras(letraDaFase));
+  $("festa-de-novo").addEventListener("click", () => comecar(roteiro.findIndex((p) => p.lote === roteiro[atual].lote)));
+  $("casa").addEventListener("click", voltarDoJogo);
   $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
   $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
   window.addEventListener("resize", arrumar);
 
-  fetch("palavras.json").then((r) => r.json()).then((d) => { dados = d; });
+  fetch("palavras.json").then((r) => r.json()).then((d) => { dados = d; montarRoteiro(); });
   if (window.Android) Android.pedirEstadoDaVoz();
 })();

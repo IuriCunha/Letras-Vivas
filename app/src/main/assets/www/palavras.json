@@ -3,7 +3,7 @@
     "A": "á", "B": "bê", "C": "cê", "D": "dê", "E": "é", "F": "éfe", "G": "gê",
     "H": "agá", "I": "i", "J": "jóta", "K": "cá", "L": "éle", "M": "ême", "N": "êne",
     "O": "ó", "P": "pê", "Q": "quê", "R": "érre", "S": "ésse", "T": "tê", "U": "u",
-    "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê", "Ã": "á til"
+    "V": "vê", "W": "dáblio", "X": "xis", "Y": "ípsilon", "Z": "zê", "Ã": "á til", "Ç": "cê cedilha", "Í": "i", "Ó": "ó", "Ô": "ô"
   },
   "palavras": [
     {
@@ -81,6 +81,330 @@
     {
       "palavra": "FITA", "nivel": 1, "silabas": ["FI", "TA"],
       "frase": "A fita é vermelha.", "imagem": "fita.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "GATO", "nivel": 1, "silabas": ["GA", "TO"],
+      "frase": "O gato bebe leite.", "imagem": "gato.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "GALO", "nivel": 1, "silabas": ["GA", "LO"],
+      "frase": "O galo canta cedo.", "imagem": "galo.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "GELO", "nivel": 1, "silabas": ["GE", "LO"],
+      "frase": "O gelo é frio.", "imagem": "gelo.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "HARPA", "nivel": 1, "silabas": ["HAR", "PA"],
+      "frase": "A harpa faz música.", "imagem": "harpa.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "HORTA", "nivel": 1, "silabas": ["HOR", "TA"], "falaSilabas": ["hór", "ta"],
+      "frase": "A horta tem cenoura.", "imagem": "horta.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "HIENA", "nivel": 1, "silabas": ["HI", "E", "NA"],
+      "frase": "A hiena dá risada.", "imagem": "hiena.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "ILHA", "nivel": 1, "silabas": ["I", "LHA"],
+      "frase": "A ilha fica no mar.", "imagem": "ilha.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "IGLU", "nivel": 1, "silabas": ["I", "GLU"],
+      "frase": "O iglu é de gelo.", "imagem": "iglu.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "IOIÔ", "nivel": 1, "silabas": ["IO", "IÔ"],
+      "frase": "O ioiô sobe e desce.", "imagem": "ioio.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "JIPE", "nivel": 1, "silabas": ["JI", "PE"],
+      "frase": "O jipe anda na lama.", "imagem": "jipe.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "JACA", "nivel": 1, "silabas": ["JA", "CA"],
+      "frase": "A jaca é uma fruta grande.", "imagem": "jaca.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "JANELA", "nivel": 1, "silabas": ["JA", "NE", "LA"], "falaSilabas": ["ja", "né", "la"],
+      "frase": "A janela está aberta.", "imagem": "janela.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "KIWI", "nivel": 1, "silabas": ["KI", "WI"],
+      "frase": "O kiwi é verde.", "imagem": "kiwi.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "KART", "nivel": 1, "silabas": ["KART"], "falaSilabas": ["kárt"],
+      "frase": "O kart corre na pista.", "imagem": "kart.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "LUA", "nivel": 1, "silabas": ["LU", "A"],
+      "frase": "A lua brilha à noite.", "imagem": "lua.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "LOBO", "nivel": 1, "silabas": ["LO", "BO"],
+      "frase": "O lobo uiva para a lua.", "imagem": "lobo.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "LEÃO", "nivel": 1, "silabas": ["LE", "ÃO"],
+      "frase": "O leão é o rei da selva.", "imagem": "leao.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "MALA", "nivel": 1, "silabas": ["MA", "LA"],
+      "frase": "A mala vai viajar.", "imagem": "mala.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "MESA", "nivel": 1, "silabas": ["ME", "SA"], "falaSilabas": ["me", "za"],
+      "frase": "A mesa tem uma fruta.", "imagem": "mesa.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "MACACO", "nivel": 1, "silabas": ["MA", "CA", "CO"],
+      "frase": "O macaco come banana.", "imagem": "macaco.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "NAVE", "nivel": 1, "silabas": ["NA", "VE"],
+      "frase": "A nave vai para o espaço.", "imagem": "nave.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "NUVEM", "nivel": 1, "silabas": ["NU", "VEM"],
+      "frase": "A nuvem é branca.", "imagem": "nuvem.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "NINHO", "nivel": 1, "silabas": ["NI", "NHO"],
+      "frase": "O ninho tem ovos.", "imagem": "ninho.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "OVO", "nivel": 1, "silabas": ["O", "VO"],
+      "frase": "O ovo é da galinha.", "imagem": "ovo.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "OLHO", "nivel": 1, "silabas": ["O", "LHO"],
+      "frase": "O olho serve para ver.", "imagem": "olho.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "OVELHA", "nivel": 1, "silabas": ["O", "VE", "LHA"],
+      "frase": "A ovelha tem lã.", "imagem": "ovelha.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "PATO", "nivel": 1, "silabas": ["PA", "TO"],
+      "frase": "O pato nada no lago.", "imagem": "pato.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "PIPA", "nivel": 1, "silabas": ["PI", "PA"],
+      "frase": "A pipa voa com o vento.", "imagem": "pipa.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "PEIXE", "nivel": 1, "silabas": ["PEI", "XE"],
+      "frase": "O peixe vive na água.", "imagem": "peixe.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "QUATI", "nivel": 1, "silabas": ["QUA", "TI"],
+      "frase": "O quati sobe na árvore.", "imagem": "quati.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "QUEIJO", "nivel": 1, "silabas": ["QUEI", "JO"],
+      "frase": "O rato gosta de queijo.", "imagem": "queijo.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "QUADRO", "nivel": 1, "silabas": ["QUA", "DRO"],
+      "frase": "O quadro está na parede.", "imagem": "quadro.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "REI", "nivel": 1, "silabas": ["REI"], "falaSilabas": ["rrei"],
+      "frase": "O rei usa uma coroa.", "imagem": "rei.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "RATO", "nivel": 1, "silabas": ["RA", "TO"], "falaSilabas": ["rra", "to"],
+      "frase": "O rato corre para a toca.", "imagem": "rato.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "RODA", "nivel": 1, "silabas": ["RO", "DA"], "falaSilabas": ["rró", "da"],
+      "frase": "A roda gira sem parar.", "imagem": "roda.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "SOL", "nivel": 1, "silabas": ["SOL"], "falaSilabas": ["sól"],
+      "frase": "O sol brilha no céu.", "imagem": "sol.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "SAPO", "nivel": 1, "silabas": ["SA", "PO"],
+      "frase": "O sapo pula na lagoa.", "imagem": "sapo.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "SAPATO", "nivel": 1, "silabas": ["SA", "PA", "TO"],
+      "frase": "O sapato é do meu pai.", "imagem": "sapato.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "TATU", "nivel": 1, "silabas": ["TA", "TU"],
+      "frase": "O tatu cava um buraco.", "imagem": "tatu.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "TREM", "nivel": 1, "silabas": ["TREM"],
+      "frase": "O trem anda no trilho.", "imagem": "trem.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "TOMATE", "nivel": 1, "silabas": ["TO", "MA", "TE"],
+      "frase": "O tomate é vermelho.", "imagem": "tomate.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "UVA", "nivel": 1, "silabas": ["U", "VA"],
+      "frase": "A uva é doce.", "imagem": "uva.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "URSO", "nivel": 1, "silabas": ["UR", "SO"],
+      "frase": "O urso gosta de mel.", "imagem": "urso.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "UNHA", "nivel": 1, "silabas": ["U", "NHA"],
+      "frase": "A unha está pintada.", "imagem": "unha.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "VACA", "nivel": 1, "silabas": ["VA", "CA"],
+      "frase": "A vaca dá leite.", "imagem": "vaca.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "VELA", "nivel": 1, "silabas": ["VE", "LA"], "falaSilabas": ["vé", "la"],
+      "frase": "A vela está acesa.", "imagem": "vela.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "VASO", "nivel": 1, "silabas": ["VA", "SO"], "falaSilabas": ["va", "zo"],
+      "frase": "O vaso tem uma flor.", "imagem": "vaso.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "WAFFLE", "nivel": 1, "silabas": ["WAF", "FLE"], "falaSilabas": ["uó", "fou"],
+      "frase": "O waffle é gostoso.", "imagem": "waffle.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "XALE", "nivel": 1, "silabas": ["XA", "LE"],
+      "frase": "O xale esquenta a vovó.", "imagem": "xale.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "XAMPU", "nivel": 1, "silabas": ["XAM", "PU"],
+      "frase": "O xampu lava o cabelo.", "imagem": "xampu.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "XÍCARA", "nivel": 1, "silabas": ["XÍ", "CA", "RA"],
+      "frase": "A xícara tem chá quente.", "imagem": "xicara.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "YOGA", "nivel": 1, "silabas": ["YO", "GA"], "falaSilabas": ["yó", "ga"],
+      "frase": "A yoga acalma o corpo.", "imagem": "yoga.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "ZERO", "nivel": 1, "silabas": ["ZE", "RO"], "falaSilabas": ["zé", "ro"],
+      "frase": "O zero é um número.", "imagem": "zero.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "ZEBRA", "nivel": 1, "silabas": ["ZE", "BRA"],
+      "frase": "A zebra tem listras.", "imagem": "zebra.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "ZÍPER", "nivel": 1, "silabas": ["ZÍ", "PER"],
+      "frase": "O zíper fecha o casaco.", "imagem": "ziper.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "ABACAXI", "nivel": 2, "silabas": ["A", "BA", "CA", "XI"],
+      "frase": "O abacaxi tem uma coroa.", "imagem": "abacaxi.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "BORBOLETA", "nivel": 2, "silabas": ["BOR", "BO", "LE", "TA"],
+      "frase": "A borboleta voa na flor.", "imagem": "borboleta.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "CACHORRO", "nivel": 2, "silabas": ["CA", "CHOR", "RO"], "falaSilabas": ["ca", "cho", "rro"],
+      "frase": "O cachorro é meu amigo.", "imagem": "cachorro.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "DINOSSAURO", "nivel": 2, "silabas": ["DI", "NOS", "SAU", "RO"], "falaSilabas": ["di", "no", "sau", "ro"],
+      "frase": "O dinossauro era enorme.", "imagem": "dinossauro.svg", "animacao": "crescer"
+    },
+    {
+      "palavra": "ELEFANTE", "nivel": 2, "silabas": ["E", "LE", "FAN", "TE"],
+      "frase": "O elefante tem tromba.", "imagem": "elefante.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "FORMIGA", "nivel": 2, "silabas": ["FOR", "MI", "GA"],
+      "frase": "A formiga leva a folha.", "imagem": "formiga.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "GALINHA", "nivel": 2, "silabas": ["GA", "LI", "NHA"],
+      "frase": "A galinha bota ovo.", "imagem": "galinha.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "HIPOPÓTAMO", "nivel": 2, "silabas": ["HI", "PO", "PÓ", "TA", "MO"],
+      "frase": "O hipopótamo nada no rio.", "imagem": "hipopotamo.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "IOGURTE", "nivel": 2, "silabas": ["IO", "GUR", "TE"],
+      "frase": "O iogurte é de morango.", "imagem": "iogurte.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "JOANINHA", "nivel": 2, "silabas": ["JO", "A", "NI", "NHA"],
+      "frase": "A joaninha é vermelha.", "imagem": "joaninha.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "KETCHUP", "nivel": 2, "silabas": ["KET", "CHUP"], "falaSilabas": ["két", "tchup"],
+      "frase": "O ketchup é de tomate.", "imagem": "ketchup.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "LARANJA", "nivel": 2, "silabas": ["LA", "RAN", "JA"],
+      "frase": "A laranja vira suco.", "imagem": "laranja.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "MORANGO", "nivel": 2, "silabas": ["MO", "RAN", "GO"],
+      "frase": "O morango é vermelho.", "imagem": "morango.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "NATAÇÃO", "nivel": 2, "silabas": ["NA", "TA", "ÇÃO"],
+      "frase": "A natação é um esporte.", "imagem": "natacao.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "ORQUÍDEA", "nivel": 2, "silabas": ["OR", "QUÍ", "DEA"],
+      "frase": "A orquídea é uma flor.", "imagem": "orquidea.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "PIRULITO", "nivel": 2, "silabas": ["PI", "RU", "LI", "TO"],
+      "frase": "O pirulito é colorido.", "imagem": "pirulito.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "QUADRADO", "nivel": 2, "silabas": ["QUA", "DRA", "DO"],
+      "frase": "O quadrado tem quatro lados.", "imagem": "quadrado.svg", "animacao": "girar"
+    },
+    {
+      "palavra": "RELÓGIO", "nivel": 2, "silabas": ["RE", "LÓ", "GIO"], "falaSilabas": ["rre", "ló", "gio"],
+      "frase": "O relógio marca a hora.", "imagem": "relogio.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "SORVETE", "nivel": 2, "silabas": ["SOR", "VE", "TE"],
+      "frase": "O sorvete é gelado.", "imagem": "sorvete.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "TARTARUGA", "nivel": 2, "silabas": ["TAR", "TA", "RU", "GA"],
+      "frase": "A tartaruga anda devagar.", "imagem": "tartaruga.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "UNICÓRNIO", "nivel": 2, "silabas": ["U", "NI", "CÓR", "NIO"],
+      "frase": "O unicórnio tem um chifre.", "imagem": "unicornio.svg", "animacao": "pular"
+    },
+    {
+      "palavra": "VASSOURA", "nivel": 2, "silabas": ["VAS", "SOU", "RA"], "falaSilabas": ["va", "ssou", "ra"],
+      "frase": "A vassoura varre o chão.", "imagem": "vassoura.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "WINDSURF", "nivel": 2, "silabas": ["WIND", "SURF"], "falaSilabas": ["uind", "sarf"],
+      "frase": "O windsurf desliza no mar.", "imagem": "windsurf.svg", "animacao": "voar"
+    },
+    {
+      "palavra": "XILOFONE", "nivel": 2, "silabas": ["XI", "LO", "FO", "NE"],
+      "frase": "O xilofone faz música.", "imagem": "xilofone.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "YAKISOBA", "nivel": 2, "silabas": ["YA", "KI", "SO", "BA"],
+      "frase": "O yakisoba tem macarrão.", "imagem": "yakisoba.svg", "animacao": "balancar"
+    },
+    {
+      "palavra": "ZOOLÓGICO", "nivel": 2, "silabas": ["ZO", "O", "LÓ", "GI", "CO"],
+      "frase": "O zoológico tem animais.", "imagem": "zoologico.svg", "animacao": "crescer"
     }
   ]
 }

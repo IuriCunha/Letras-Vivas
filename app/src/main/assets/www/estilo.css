@@ -30,7 +30,8 @@ h1 span:first-child { color: #ffd23f; }
 #ouvir { right: 16px; right: calc(16px + env(safe-area-inset-right)); }
 #de-novo, #proxima { position: absolute; top: 30%; width: 88px; height: 88px; }
 #de-novo { left: 16px; left: calc(16px + env(safe-area-inset-left)); background: #1c86d1; }
-#proxima { right: 16px; right: calc(16px + env(safe-area-inset-right)); animation: convite 1.2s ease-in-out infinite; }
+#proxima { z-index: 10; right: 16px; right: calc(16px + env(safe-area-inset-right)); }
+#proxima.convida { animation: convite 1.2s ease-in-out infinite; }
 @keyframes convite { 50% { transform: scale(1.12); } }
 
 /* Significado: figura em cima, palavra no meio e frase embaixo (alturas usadas em arrumar) */
@@ -56,17 +57,21 @@ h1 span:first-child { color: #ffd23f; }
 @keyframes crescer { from { transform: scale(.8); } to { transform: scale(1); } }
 
 #festa h2 { margin-bottom: 2vh; color: #ffd23f; }
-#figuras { display: flex; justify-content: center; width: 100%; height: 34vh; margin-bottom: 4vh; }
+#figuras { display: flex; justify-content: center; width: calc(100% - 200px); height: 34vh; margin-bottom: 4vh; }
 #figuras img { flex: 0 1 28%; min-width: 0; height: 100%; object-fit: contain; animation: pular .8s ease-in-out infinite; }
 #figuras img:nth-child(2n) { animation-delay: -.4s; }
 .botao.medio { display: inline-block; width: 26vh; height: 26vh; max-width: 180px; max-height: 180px; margin: 0 3vw; }
 #festa-casa { background: #26415a; }
 #festa-de-novo { background: #1c86d1; }
 
-/* Painel do alfabeto: 9 colunas e 3 linhas */
-#letras { position: absolute; top: 4%; bottom: 4%; left: 104px; right: 24px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
+#inicio { position: absolute; }
+#escolher { margin-top: 3vh; background: #26415a; }
+#nivel { position: absolute; top: 30%; left: 16px; left: calc(16px + env(safe-area-inset-left)); width: 88px; height: 88px; background: #8a4fd0; }
+
+/* Painel do alfabeto: 7 colunas e 4 linhas, entre os botões dos lados */
+#letras { position: absolute; top: 4%; bottom: 4%; left: 112px; right: 112px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
 #letras button {
-  width: 11.11%; height: 32%; padding: 0; border: 0; background: none;
+  width: 14.28%; height: 25%; padding: 0; border: 0; background: none;
 }
 #letras svg { display: block; width: 100%; height: 100%; }
 #letras text, #letra-da-fase text { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 100px; text-anchor: middle; stroke: #fff; stroke-width: 12; paint-order: stroke fill; stroke-linejoin: round; }
@@ -76,14 +81,14 @@ h1 span:first-child { color: #ffd23f; }
 /* Cartões das palavras da fase */
 #letra-da-fase { position: absolute; top: 2vh; left: 50%; width: 26vh; height: 26vh; margin-left: -13vh; padding: 0; border: 0; background: none; }
 #letra-da-fase svg { width: 100%; height: 100%; }
-#cartoes { position: absolute; top: 30%; bottom: 6%; left: 3%; right: 3%; display: flex; align-items: center; justify-content: center; }
+#cartoes { position: absolute; top: 30%; bottom: 6%; left: 112px; right: 112px; display: flex; align-items: center; justify-content: center; }
 #cartoes button {
-  display: flex; flex-direction: column; flex: 0 1 24%; min-width: 0; height: 100%; max-height: 26vw; min-height: 120px; margin: 0 .8%; padding: 1.5vh 1vw;
+  display: flex; flex-direction: column; flex: 0 1 24%; min-width: 0; height: 100%; max-height: 26vw; margin: 0 .8%; padding: 1.5vh 1vw;
   border: 0; border-radius: 24px; background: #fff; box-shadow: 0 6px 0 rgba(38, 65, 90, .35); font: inherit; color: #26415a;
 }
 #cartoes button:active { transform: translateY(4px); }
 #cartoes img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
-#cartoes span { font-size: 8vh; font-size: min(8vh, 3.6vw); line-height: 1.3; }
+#cartoes span { font-size: 8vh; font-size: min(8vh, 2.9vw); line-height: 1.3; }
 
 /* Letras e contornos: posicionados pelo jogo com transform */
 #area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }

@@ -62,7 +62,7 @@ class Voz(
 
     private fun preparar(t: TextToSpeech): Boolean {
         if (t.setLanguage(BRASIL) < TextToSpeech.LANG_AVAILABLE) return false
-        t.setSpeechRate(0.85f)
+        t.setSpeechRate(0.72f)
 
         val vozes = try {
             t.voices.orEmpty().filter {
