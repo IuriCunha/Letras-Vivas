@@ -71,7 +71,7 @@
   <div id="cena" hidden><img id="imagem" alt=""></div>
   <p id="frase" hidden></p>
   <div id="area"></div>
-  <button id="casa" class="botao" aria-label="Voltar às palavras">
+  <button id="casa" class="botao" aria-label="Voltar">
     <svg viewBox="0 0 100 100"><path d="M78 41H50V22L18 50l32 28V59h28z"/></svg>
   </button>
   <button id="ouvir" class="botao" aria-label="Ouvir a palavra">
@@ -98,6 +98,13 @@
 <button id="proxima" class="botao" aria-label="Avançar" hidden>
   <svg viewBox="0 0 100 100"><path d="M22 41h28V22l32 28-32 28V59H22z"/></svg>
 </button>
+<div id="confirmar" role="dialog" aria-modal="true" aria-labelledby="pergunta" hidden>
+  <div>
+    <h3 id="pergunta">Quer sair da palavra?</h3>
+    <button id="sair"><svg viewBox="0 0 100 100"><path d="M78 41H50V22L18 50l32 28V59h28z"/></svg>Sair</button>
+    <button id="continuar"><svg viewBox="0 0 100 100"><path d="M34 22v56l46-28z"/></svg>Continuar</button>
+  </div>
+</div>
 <script src="jogo.js"></script>
 </body>
 </html>

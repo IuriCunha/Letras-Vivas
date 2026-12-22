@@ -243,6 +243,7 @@
     ["inicio", "alfabeto", "palavras", "palco", "festa", "adulto"].forEach((t) => { $(t).hidden = t !== id; });
     $("proxima").hidden = id === "inicio" || id === "adulto";
     convidar(id !== "palco");
+    $("confirmar").hidden = true;
   }
   const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
 
@@ -301,8 +302,12 @@
     else comecar(0);
   }
   const fimDoLote = () => atual + 1 === caminho.length || caminho[atual + 1].lote !== caminho[atual].lote;
-  // Chama a atenção para a seta só quando é hora de avançar.
-  function convidar(sim) { $("proxima").classList.toggle("convida", sim); }
+  // Libera a seta e chama a atenção para ela só quando é hora de avançar.
+  // Durante a palavra ela fica no mesmo lugar, apagada e sem ação.
+  function convidar(sim) {
+    $("proxima").classList.toggle("convida", sim);
+    $("proxima").disabled = !sim;
+  }
 
   function sair(novaFase) {
     partida++;
@@ -334,6 +339,9 @@
       : '<path transform="translate(4 24) scale(.52)" d="' + ESTRELA + '"/><path transform="translate(44 24) scale(.52)" d="' + ESTRELA + '"/>';
     sair("alfabeto");
   }
+
+  // Sair do jogo sempre pede confirmação, para um toque sem querer não perder a palavra.
+  function perguntarSaida() { $("confirmar").hidden = false; }
 
   // Do jogo, volta ao início (sorteio), aos cartões da letra (nível 1) ou ao alfabeto (nível 2).
   function voltarDoJogo() {
@@ -590,7 +598,7 @@
       if (fase === "inicio") return false;
       if (fase === "alfabeto" || fase === "adulto") sair("inicio");
       else if (fase === "palavras" || fase === "festa") abrirAlfabeto();
-      else voltarDoJogo();
+      else $("confirmar").hidden = !$("confirmar").hidden; // no jogo: abre ou fecha a pergunta
       return true;
     },
   };
@@ -605,7 +613,9 @@
   $("de-novo").addEventListener("click", () => comecar(atual));
   $("festa-casa").addEventListener("click", abrirAlfabeto);
   $("festa-de-novo").addEventListener("click", () => comecar(caminho.findIndex((x) => x.lote === caminho[atual].lote)));
-  $("casa").addEventListener("click", voltarDoJogo);
+  $("casa").addEventListener("click", perguntarSaida);
+  $("continuar").addEventListener("click", () => { $("confirmar").hidden = true; });
+  $("sair").addEventListener("click", voltarDoJogo);
   $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
   $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
   window.addEventListener("resize", arrumar);

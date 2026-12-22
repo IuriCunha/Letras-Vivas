@@ -36,7 +36,8 @@ No fim da fase há uma comemoração, com a opção de parar ou continuar.
 - **Nível 1:** 26 fases, de A a Z, com palavras de até 6 letras.
 - **Nível 2:** o alfabeto de novo, com palavras de 7 letras ou mais.
 - Todas as fases ficam liberadas.
-- **Seta vermelha:** fica sempre no mesmo lugar, à direita, e avança para a próxima palavra. Ela pulsa quando a palavra termina.
+- **Seta vermelha:** fica sempre no mesmo lugar, à direita. Durante a palavra fica cinza e travada; só libera, pulsando, quando a palavra é completada e a frase termina.
+- **Botão de voltar:** disponível o tempo todo; no jogo, pergunta antes de sair (também no voltar do Android).
 - Quem toca em jogar recebe um **sorteio**: uma palavra por letra, de A a Z, primeiro do nível 1 e depois do nível 2. As palavras só se repetem depois de todas as da letra saírem. O botão de quadradinhos abre o alfabeto para escolher uma letra e jogar todas as palavras em ordem; a estrela troca de nível.
 - Há comemoração a cada 5 letras no sorteio, ao fim de cada letra no nível 1 e a cada 4 palavras no nível 2.
 
