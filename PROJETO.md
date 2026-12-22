@@ -37,8 +37,8 @@ No fim da fase há uma comemoração, com a opção de parar ou continuar.
 - **Nível 2:** o alfabeto de novo, com palavras de 7 letras ou mais.
 - Todas as fases ficam liberadas.
 - **Seta vermelha:** fica sempre no mesmo lugar, à direita, e avança para a próxima palavra. Ela pulsa quando a palavra termina.
-- Quem toca em jogar começa em ASA e segue a sequência: nível 1 de A a Z e depois nível 2. O botão de quadradinhos abre o alfabeto para escolher outra letra; a estrela troca de nível.
-- Há comemoração ao fim de cada letra no nível 1 e a cada 4 palavras no nível 2.
+- Quem toca em jogar recebe um **sorteio**: uma palavra por letra, de A a Z, primeiro do nível 1 e depois do nível 2. As palavras só se repetem depois de todas as da letra saírem. O botão de quadradinhos abre o alfabeto para escolher uma letra e jogar todas as palavras em ordem; a estrela troca de nível.
+- Há comemoração a cada 5 letras no sorteio, ao fim de cada letra no nível 1 e a cada 4 palavras no nível 2.
 
 ### Nível 1
 
@@ -97,7 +97,7 @@ Cada etapa termina com um APK para teste.
 | Licenças e autores | `CREDITOS.md` |
 
 - Android 7 ou superior, na horizontal, com layout que se adapta à tela.
-- O app não pede nenhuma permissão, nem a de internet.
+- O jogo não acessa a internet. Só o atualizador usa a rede, para consultar e baixar versões no GitHub; por isso o app tem as permissões de internet e de instalar apps.
 - Sons das letras e sílabas ficam dentro do app, porque a voz do Google soletra sílabas soltas (dizia "l-h-a") e não faz o som puro das letras. Se faltar um som, a voz do aparelho é usada como reserva.
 - Palavras e frases usam a voz do Google do aparelho. Ela pode usar a internet para soar melhor e funciona offline com a voz instalada.
 
@@ -105,5 +105,11 @@ Cada etapa termina com um APK para teste.
 
 - Um APK novo é instalado **por cima** do anterior, sem desinstalar, porque todos usam a mesma chave de assinatura.
 - A chave fica **fora do repositório**, guardada pelo responsável pelo projeto. Sem ela não é possível atualizar o app instalado.
-- Versões abertas para quem quiser baixar, pelo GitHub Releases. A publicação é feita pelo responsável pelo projeto. O app Obtainium avisa e baixa as novas.
+- Versões publicadas pela automação `.github/workflows/publicar.yml`: aba **Actions** > **Publicar versão** > **Run workflow**.
+- O app consulta o GitHub no máximo uma vez por dia. Havendo versão nova, a engrenagem do início ganha um ponto vermelho; a área do adulto baixa e instala.
 - O projeto não tem fins comerciais.
+
+## 8. Ideias para mais adiante
+
+- Aumentar o banco para no mínimo 10 palavras por letra (só quando for pedido). K, W e Y têm poucas opções em português.
+- Pedidos de palavras novas chegam pelo formulário **Sugerir uma palavra**, nas Issues do GitHub.

@@ -1,0 +1,28 @@
+name: Sugerir uma palavra
+description: Peça uma palavra nova para o jogo
+title: "Palavra: "
+body:
+  - type: markdown
+    attributes:
+      value: Esta página é pública. Não escreva nome, foto ou outros dados de crianças.
+  - type: input
+    id: palavra
+    attributes:
+      label: Palavra
+      placeholder: JACARÉ
+    validations:
+      required: true
+  - type: input
+    id: silabas
+    attributes:
+      label: Sílabas
+      placeholder: JA - CA - RÉ
+  - type: input
+    id: frase
+    attributes:
+      label: Frase simples com a palavra
+      placeholder: O jacaré nada no rio.
+  - type: textarea
+    id: observacao
+    attributes:
+      label: Observações

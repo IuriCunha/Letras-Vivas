@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
@@ -15,6 +16,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
@@ -22,6 +24,7 @@ class MainActivity : Activity() {
 
     private lateinit var tela: WebView
     private lateinit var voz: Voz
+    private lateinit var atualizador: Atualizador
     private var foiInstalarVoz = false
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -40,6 +43,9 @@ class MainActivity : Activity() {
             aoTerminar = { id -> js("aoTerminarFala($id)") },
             aoMudarEstado = { novo -> js("aoMudarVoz('$novo')") },
         )
+        atualizador = Atualizador(this) { situacao, detalhe ->
+            js("aoAtualizar(${JSONObject.quote(situacao)}, ${JSONObject.quote(detalhe)})")
+        }
         tela = WebView(this).apply {
             setBackgroundColor(getColor(R.color.ceu))
             overScrollMode = View.OVER_SCROLL_NEVER
@@ -48,6 +54,7 @@ class MainActivity : Activity() {
             isHapticFeedbackEnabled = false
             settings.javaScriptEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            settings.blockNetworkLoads = true // o jogo só usa arquivos do próprio app
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.textZoom = 100
@@ -73,7 +80,30 @@ class MainActivity : Activity() {
         fun calar() = runOnUiThread { voz.parar() }
 
         @JavascriptInterface
-        fun pedirEstadoDaVoz() = runOnUiThread { js("aoMudarVoz('${voz.estado}')") }
+        fun pedirEstadoDaVoz() = runOnUiThread {
+            js("aoMudarVoz('${voz.estado}')")
+            atualizador.procurarSeFazTempo()
+        }
+
+        @JavascriptInterface
+        fun versao(): String = atualizador.versaoInstalada
+
+        @JavascriptInterface
+        fun procurarAtualizacao() = runOnUiThread { atualizador.procurar() }
+
+        @JavascriptInterface
+        fun instalarAtualizacao() = runOnUiThread { atualizador.instalar() }
+
+        /** Só abre páginas conhecidas do projeto, no navegador do aparelho. */
+        @JavascriptInterface
+        fun abrirPagina(qual: String) = runOnUiThread {
+            val final = if (qual == "sugerir") "/issues/new?template=nova-palavra.yml" else ""
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${Atualizador.PROJETO}$final")))
+            } catch (e: ActivityNotFoundException) {
+                js("aoAtualizar('erro', 'Nenhum navegador encontrado neste aparelho.')")
+            }
+        }
 
         @JavascriptInterface
         fun instalarVoz() = runOnUiThread {
@@ -135,6 +165,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         voz.encerrar()
+        atualizador.encerrar()
         tela.destroy()
         super.onDestroy()
     }

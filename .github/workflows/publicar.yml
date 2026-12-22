@@ -1,0 +1,83 @@
+name: Publicar versão
+
+# Gera o APK assinado e cria a página de download em Releases.
+# Uso: aba Actions > Publicar versão > Run workflow.
+# Segredos necessários (Settings > Secrets and variables > Actions):
+#   CHAVE_BASE64 - arquivo letras-vivas.jks em base64
+#   CHAVE_SENHA  - senha da chave
+on:
+  workflow_dispatch:
+    inputs:
+      novidades:
+        description: O que mudou nesta versão
+        required: false
+        default: Melhorias no jogo.
+
+permissions:
+  contents: write
+
+concurrency: publicar
+
+env:
+  # Impressão digital pública da chave: impede publicar com a chave errada.
+  CERTIFICADO: e1be188bd531309e7a70cffe4e51dae23b76daf52c8918c09365f500e1d90bb3
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Conferir a versão
+        id: versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "::error::A versão $V já foi publicada. Aumente versionCode e versionName em app/build.gradle.kts."
+            exit 1
+          fi
+          echo "nome=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Preparar a chave
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+        run: |
+          if [ -z "$CHAVE_BASE64" ] || [ -z "$CHAVE_SENHA" ]; then
+            echo "::error::Faltam os segredos CHAVE_BASE64 e CHAVE_SENHA."
+            exit 1
+          fi
+          mkdir -p chave
+          printf '%s' "$CHAVE_BASE64" | base64 -di > chave/letras-vivas.jks
+          printf 'arquivo=letras-vivas.jks\nsenha=%s\napelido=letrasvivas\n' "$CHAVE_SENHA" > chave/chave.properties
+
+      - name: Gerar o APK
+        run: ./gradlew assembleRelease --console=plain
+
+      - name: Conferir a assinatura
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          FERRAMENTA=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$FERRAMENTA" verify --print-certs "$APK" | grep -q "$CERTIFICADO"
+          cp "$APK" "LetrasVivas-${{ steps.versao.outputs.nome }}.apk"
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ steps.versao.outputs.nome }}
+          NOVIDADES: ${{ inputs.novidades }}
+        run: |
+          printf '%s\n\nPara instalar, baixe o arquivo .apk abaixo e abra-o no aparelho.\n' "$NOVIDADES" > notas.md
+          gh release create "v$VERSAO" "LetrasVivas-$VERSAO.apk" --target "$GITHUB_SHA" --title "Letras Vivas $VERSAO" --notes-file notas.md --latest
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -rf chave

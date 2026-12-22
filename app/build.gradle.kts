@@ -20,8 +20,8 @@ android {
         minSdk = 24
         // 35: a partir do 36, o Android ignora a trava de tela horizontal em tablets.
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.6"
+        versionCode = 5
+        versionName = "0.7"
     }
 
     signingConfigs {

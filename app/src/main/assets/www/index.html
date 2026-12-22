@@ -25,9 +25,27 @@
   <button id="escolher" class="botao" aria-label="Escolher a letra">
     <svg viewBox="0 0 100 100"><path d="M24 24h22v22H24zM54 24h22v22H54zM24 54h22v22H24zM54 54h22v22H54z"/></svg>
   </button>
+  <p id="dica-adulto" hidden>Adulto: segure por 3 segundos</p>
+  <button id="engrenagem" class="botao" aria-label="Área do adulto: segure por 3 segundos">
+    <svg viewBox="0 0 100 100"><path class="traco" d="M50 20v60M20 50h60M29 29l42 42M71 29 29 71"/><circle cx="50" cy="50" r="21"/><circle class="furo" cx="50" cy="50" r="9"/></svg>
+  </button>
   <div id="aviso-voz" hidden>
     <p>Para adultos: a voz em português do Brasil não está instalada.</p>
     <button id="instalar-voz">Instalar voz</button>
+  </div>
+</main>
+
+<main id="adulto" class="tela" hidden>
+  <button id="adulto-volta" class="botao canto" aria-label="Voltar">
+    <svg viewBox="0 0 100 100"><path d="M78 41H50V22L18 50l32 28V59h28z"/></svg>
+  </button>
+  <div id="painel">
+    <h3>Área do adulto</h3>
+    <p>Letras Vivas <span id="versao"></span></p>
+    <button id="atualizar">Procurar atualização</button>
+    <p id="situacao" aria-live="polite"></p>
+    <button id="sugerir" class="claro">Sugerir uma palavra</button>
+    <button id="projeto" class="claro">Ver o projeto no GitHub</button>
   </div>
 </main>
 

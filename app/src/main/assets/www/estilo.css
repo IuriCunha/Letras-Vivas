@@ -109,3 +109,18 @@ h1 span:first-child { color: #ffd23f; }
 @keyframes pulo { 40% { transform: translateY(-16%) scale(1.1); } }
 
 .estrela { position: absolute; top: 0; left: 0; z-index: 5; width: 34px; height: 34px; pointer-events: none; }
+
+/* Área do adulto */
+#engrenagem { position: absolute; bottom: 16px; left: 16px; left: calc(16px + env(safe-area-inset-left)); width: 56px; height: 56px; background: #26415a; opacity: .75; }
+#engrenagem .traco { stroke-width: 11; }
+#engrenagem .furo { fill: #26415a; }
+#engrenagem.segurando { transform: scale(1.35); opacity: 1; transition: transform 3s linear; }
+#engrenagem.tem-nova::after { content: ""; position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: #f0503c; }
+#dica-adulto { position: absolute; bottom: 32px; left: 92px; left: calc(92px + env(safe-area-inset-left)); font-size: 14px; }
+#adulto { display: flex; align-items: center; justify-content: center; }
+#painel { width: 420px; max-width: 60%; max-height: 96%; padding: 12px 20px; border-radius: 24px; background: #fff; text-align: center; font-size: 15px; }
+#painel h3 { font-size: 20px; }
+#painel button { display: block; width: 100%; min-height: 48px; margin: 8px 0; border: 0; border-radius: 24px; background: #f0503c; color: #fff; font: inherit; font-size: 16px; }
+#painel button.claro { background: #26415a; }
+#painel button:disabled { opacity: .5; }
+#situacao { min-height: 1.3em; }

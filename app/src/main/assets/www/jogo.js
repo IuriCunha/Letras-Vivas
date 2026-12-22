@@ -153,8 +153,10 @@
   let dados = null;
   let nivel = 1;       // nível mostrado no alfabeto
   let letraDaFase = "A";
-  let roteiro = [];    // todas as palavras, na ordem: nível 1 de A a Z, depois nível 2
-  let atual = 0;       // posição no roteiro
+  let alfabeto = [];   // todas as palavras, na ordem: nível 1 de A a Z, depois nível 2
+  let modo = "sorteio"; // sorteio | alfabeto
+  let caminho = [];    // sequência em jogo: { palavra, lote }
+  let atual = 0;       // posição no caminho
   let palavra = null;  // item do palavras.json
   let letras = [];     // { el, letra, contorno, casa: {x, y}, u, v }
   let contornos = [];  // { el, letra, x, y, ocupado }
@@ -238,8 +240,8 @@
   }
 
   function mostrarTela(id) {
-    ["inicio", "alfabeto", "palavras", "palco", "festa"].forEach((t) => { $(t).hidden = t !== id; });
-    $("proxima").hidden = id === "inicio";
+    ["inicio", "alfabeto", "palavras", "palco", "festa", "adulto"].forEach((t) => { $(t).hidden = t !== id; });
+    $("proxima").hidden = id === "inicio" || id === "adulto";
     convidar(id !== "palco");
   }
   const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
@@ -248,30 +250,57 @@
   const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const corDaLetra = (letra) => CORES[ALFABETO.indexOf(letra) % CORES.length];
   const inicial = (p) => p.palavra[0].normalize("NFD")[0];
-  const palavrasDe = (n, letra) => roteiro.filter((p) => p.nivel === n && inicial(p) === letra);
+  const palavrasDe = (n, letra) => dados.palavras.filter((p) => p.nivel === n && inicial(p) === letra);
 
-  // Cada palavra recebe um "lote": ao terminar um lote, há festa.
-  // No nível 1, o lote é a letra; no nível 2, grupos de 4 palavras.
-  function montarRoteiro() {
+  // Dois caminhos, em trechos ("lotes") que terminam em festa:
+  // - alfabeto: todas as palavras em ordem; o lote é a letra (nível 1) ou 4 palavras (nível 2);
+  // - sorteio: uma palavra por letra, de A a Z; festa a cada 5 letras.
+  function montarAlfabeto() {
+    alfabeto = [];
     [1, 2].forEach((n) => {
       let i = 0;
-      ALFABETO.forEach((letra) => {
-        dados.palavras.filter((p) => p.nivel === n && inicial(p) === letra).forEach((p) => {
-          p.lote = n === 1 ? "1" + letra : "2-" + Math.floor(i++ / 4);
-          roteiro.push(p);
-        });
-      });
+      ALFABETO.forEach((letra) => palavrasDe(n, letra).forEach((p) => {
+        alfabeto.push({ palavra: p, lote: n === 1 ? "1" + letra : "2-" + Math.floor(i++ / 4) });
+      }));
     });
+  }
+
+  const jaSorteadas = new Set(); // só repete depois de passar por todas as palavras da letra
+  function sortear(n) {
+    const escolhidas = [];
+    ALFABETO.forEach((letra) => {
+      const todas = palavrasDe(n, letra);
+      if (!todas.length) return;
+      let novas = todas.filter((p) => !jaSorteadas.has(p));
+      if (!novas.length) { todas.forEach((p) => jaSorteadas.delete(p)); novas = todas; }
+      const p = novas[Math.floor(Math.random() * novas.length)];
+      jaSorteadas.add(p);
+      escolhidas.push(p);
+    });
+    return escolhidas.map((p, i) => ({ palavra: p, lote: "s" + n + "-" + Math.min(Math.floor(i / 5), 4) }));
+  }
+
+  function jogarSorteio(n) {
+    modo = "sorteio";
+    caminho = sortear(n);
+    comecar(0);
+  }
+  function jogarAlfabeto(p) {
+    modo = "alfabeto";
+    caminho = alfabeto;
+    comecar(alfabeto.findIndex((x) => x.palavra === p));
   }
 
   // A seta avança sempre, do ponto em que a criança está.
   function avancar() {
-    if (fase === "alfabeto") comecar(roteiro.findIndex((p) => p.nivel === nivel));
-    else if (fase === "palavras") comecar(roteiro.indexOf(palavrasDe(1, letraDaFase)[0]));
+    if (fase === "alfabeto") jogarAlfabeto(alfabeto.find((x) => x.palavra.nivel === nivel).palavra);
+    else if (fase === "palavras") jogarAlfabeto(palavrasDe(1, letraDaFase)[0]);
     else if (fase === "cena" && !narrando && fimDoLote()) festejar();
-    else comecar((atual + 1) % roteiro.length);
+    else if (atual + 1 < caminho.length) comecar(atual + 1);
+    else if (modo === "sorteio") jogarSorteio(3 - palavra.nivel); // Z: novo sorteio, no outro nível
+    else comecar(0);
   }
-  const fimDoLote = () => atual + 1 === roteiro.length || roteiro[atual + 1].lote !== roteiro[atual].lote;
+  const fimDoLote = () => atual + 1 === caminho.length || caminho[atual + 1].lote !== caminho[atual].lote;
   // Chama a atenção para a seta só quando é hora de avançar.
   function convidar(sim) { $("proxima").classList.toggle("convida", sim); }
 
@@ -295,7 +324,7 @@
       b.disabled = !lista.length;
       b.addEventListener("click", () => {
         if (nivel === 1) abrirPalavras(letra);
-        else comecar(roteiro.indexOf(lista[0]));
+        else jogarAlfabeto(lista[0]);
       });
       $("letras").appendChild(b);
     });
@@ -306,9 +335,10 @@
     sair("alfabeto");
   }
 
-  // Do jogo, volta aos cartões da letra (nível 1) ou ao alfabeto (nível 2).
+  // Do jogo, volta ao início (sorteio), aos cartões da letra (nível 1) ou ao alfabeto (nível 2).
   function voltarDoJogo() {
-    if (palavra.nivel === 1) abrirPalavras(inicial(palavra));
+    if (modo === "sorteio") sair("inicio");
+    else if (palavra.nivel === 1) abrirPalavras(inicial(palavra));
     else abrirAlfabeto();
   }
 
@@ -323,7 +353,7 @@
       nome.textContent = p.palavra;
       b.appendChild(img);
       b.appendChild(nome);
-      b.addEventListener("click", () => comecar(roteiro.indexOf(p)));
+      b.addEventListener("click", () => jogarAlfabeto(p));
       $("cartoes").appendChild(b);
     });
     sair("palavras");
@@ -333,7 +363,7 @@
   async function comecar(posicao) {
     const minha = ++partida;
     atual = posicao;
-    palavra = roteiro[atual];
+    palavra = caminho[atual].palavra;
     nivel = palavra.nivel;
     pararSom();
     calar();
@@ -490,7 +520,7 @@
     fase = "festa";
     limparArea();
     $("figuras").innerHTML = "";
-    roteiro.filter((p) => p.lote === roteiro[atual].lote).forEach((p) => {
+    caminho.filter((x) => x.lote === caminho[atual].lote).map((x) => x.palavra).forEach((p) => {
       const img = document.createElement("img");
       img.alt = "";
       img.src = "imagens/" + p.imagem;
@@ -509,20 +539,63 @@
   }
 
 
+  /* ---------- Área do adulto: abre segurando a engrenagem por 3 segundos ---------- */
+  const noApp = (metodo, ...valores) => { if (window.Android && Android[metodo]) return Android[metodo](...valores); };
+  let segurando = 0;
+  function soltarEngrenagem() { clearTimeout(segurando); $("engrenagem").classList.remove("segurando"); }
+  $("engrenagem").addEventListener("pointerdown", () => {
+    soltarEngrenagem();
+    $("dica-adulto").hidden = false;
+    void $("engrenagem").offsetWidth;
+    $("engrenagem").classList.add("segurando");
+    segurando = setTimeout(() => {
+      soltarEngrenagem();
+      $("versao").textContent = noApp("versao") || "";
+      sair("adulto");
+      $("dica-adulto").hidden = true;
+    }, 3000);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((t) => $("engrenagem").addEventListener(t, soltarEngrenagem));
+
+  // Situações enviadas pelo atualizador do app.
+  const TEXTOS = {
+    procurando: () => "Procurando no GitHub…",
+    atual: () => "Você já tem a versão mais nova.",
+    nova: (v) => "Versão " + v + " disponível!",
+    baixando: (p) => "Baixando… " + p + "%",
+    permitir: () => "Autorize a instalação para este app e toque em Atualizar de novo.",
+    instalando: () => "Confirme a atualização na janela do Android.",
+    erro: (m) => m,
+  };
+  let versaoNova = "";
+  function aoAtualizar(estado, detalhe) {
+    if (estado === "nova") versaoNova = detalhe;
+    if (estado === "atual") versaoNova = "";
+    $("engrenagem").classList.toggle("tem-nova", !!versaoNova);
+    $("situacao").textContent = TEXTOS[estado](detalhe);
+    $("atualizar").textContent = versaoNova ? "Atualizar para " + versaoNova : "Procurar atualização";
+    $("atualizar").disabled = ["procurando", "baixando"].indexOf(estado) >= 0;
+  }
+  $("atualizar").addEventListener("click", () => noApp(versaoNova ? "instalarAtualizacao" : "procurarAtualizacao"));
+  $("sugerir").addEventListener("click", () => noApp("abrirPagina", "sugerir"));
+  $("projeto").addEventListener("click", () => noApp("abrirPagina", "projeto"));
+  $("adulto-volta").addEventListener("click", () => sair("inicio"));
+
   /* ---------- Chamadas feitas pelo app Android ---------- */
   window.jogo = {
+    aoAtualizar,
     aoTerminarFala: (id) => { const fim = falas.get(id); if (fim) fim(); },
     aoMudarVoz: (estado) => { $("aviso-voz").hidden = estado !== "ausente"; },
     aoVoltar: () => {
       if (fase === "inicio") return false;
-      if (fase === "alfabeto") sair("inicio");
+      if (fase === "alfabeto" || fase === "adulto") sair("inicio");
       else if (fase === "palavras" || fase === "festa") abrirAlfabeto();
       else voltarDoJogo();
       return true;
     },
   };
 
-  $("jogar").addEventListener("click", () => { if (dados) comecar(0); });
+  $("jogar").addEventListener("click", () => { if (dados) jogarSorteio(1); });
   $("escolher").addEventListener("click", () => { if (dados) { nivel = 1; abrirAlfabeto(); } });
   $("nivel").addEventListener("click", () => { nivel = 3 - nivel; abrirAlfabeto(); });
   $("proxima").addEventListener("click", avancar);
@@ -531,12 +604,12 @@
   $("letra-da-fase").addEventListener("click", () => tocarLetra(letraDaFase, somPrincipal(letraDaFase)));
   $("de-novo").addEventListener("click", () => comecar(atual));
   $("festa-casa").addEventListener("click", abrirAlfabeto);
-  $("festa-de-novo").addEventListener("click", () => comecar(roteiro.findIndex((p) => p.lote === roteiro[atual].lote)));
+  $("festa-de-novo").addEventListener("click", () => comecar(caminho.findIndex((x) => x.lote === caminho[atual].lote)));
   $("casa").addEventListener("click", voltarDoJogo);
   $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
   $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
   window.addEventListener("resize", arrumar);
 
-  fetch("palavras.json").then((r) => r.json()).then((d) => { dados = d; montarRoteiro(); });
+  fetch("palavras.json").then((r) => r.json()).then((d) => { dados = d; montarAlfabeto(); });
   if (window.Android) Android.pedirEstadoDaVoz();
 })();
