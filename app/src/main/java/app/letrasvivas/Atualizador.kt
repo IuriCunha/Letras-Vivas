@@ -93,11 +93,10 @@ class Atualizador(private val tela: Activity, private val avisar: (String, Strin
             val arquivos = dados.getJSONArray("assets")
             for (i in 0 until arquivos.length()) {
                 val endereco = arquivos.getJSONObject(i).getString("browser_download_url")
-                if (endereco.startsWith("https://github.com/$PROJETO/releases/download/", ignoreCase = true) &&
-                    endereco.endsWith(".apk")
-                ) return Versao(nome, endereco)
+                // O nome do repositório pode mudar; o dono, não. A assinatura do APK é conferida pelo Android.
+                if (endereco.startsWith("https://github.com/$DONO/", ignoreCase = true) && endereco.endsWith(".apk")) return Versao(nome, endereco)
             }
-            return null
+            throw IOException("Versão $nome publicada sem APK")
         } finally {
             conexao.disconnect()
         }
@@ -213,7 +212,8 @@ class Atualizador(private val tela: Activity, private val avisar: (String, Strin
     }
 
     companion object {
-        const val PROJETO = "IuriCunha/Iuri"
+        private const val DONO = "IuriCunha"
+        const val PROJETO = "$DONO/Letras-Vivas"
         private const val ACAO = "app.letrasvivas.INSTALACAO"
         private const val UM_DIA = 24 * 60 * 60 * 1000L
 

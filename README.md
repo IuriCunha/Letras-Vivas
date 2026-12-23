@@ -4,7 +4,7 @@ Jogo gratuito de alfabetização em português do Brasil, para celulares e table
 
 A criança ouve a palavra, arrasta cada letra até o lugar e descobre os sons, as sílabas e o significado, com figuras animadas e frases curtas.
 
-**[Baixar a versão mais nova](https://github.com/IuriCunha/Iuri/releases/latest)** · [Sugerir uma palavra](https://github.com/IuriCunha/Iuri/issues/new?template=nova-palavra.yml)
+**[Baixar a versão mais nova](https://github.com/IuriCunha/Letras-Vivas/releases/latest)** · [Sugerir uma palavra](https://github.com/IuriCunha/Letras-Vivas/issues/new?template=nova-palavra.yml)
 
 | Montar | Descobrir | Escolher |
 |---|---|---|
@@ -20,7 +20,7 @@ A criança ouve a palavra, arrasta cada letra até o lugar e descobre os sons, a
 
 ## Instalar
 
-1. No aparelho com Android 7 ou superior, [baixe o arquivo `.apk`](https://github.com/IuriCunha/Iuri/releases/latest).
+1. No aparelho com Android 7 ou superior, [baixe o arquivo `.apk`](https://github.com/IuriCunha/Letras-Vivas/releases/latest).
 2. Abra o arquivo e, se o Android pedir, autorize a instalação.
 
 Para atualizar, segure a engrenagem da tela inicial por 3 segundos e toque em **Procurar atualização**.
