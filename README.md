@@ -16,25 +16,24 @@ A criança ouve a palavra, arrasta cada letra até o lugar e descobre os sons, a
 - **100 palavras** em dois níveis, de A a Z, sorteadas a cada partida ou escolhidas pelo alfabeto.
 - **Sem pressão:** não há cronômetro nem pontos negativos; o erro só devolve a letra ao lugar.
 - **Sem anúncios, compras, cadastro ou coleta de dados.**
-- **Funciona sem internet**, com a voz em português instalada no aparelho.
+- **Funciona sem internet:** todas as vozes já vêm no app. Elas são geradas por computador.
 
 ## Instalar
 
 1. No aparelho com Android 7 ou superior, [baixe o arquivo `.apk`](https://github.com/IuriCunha/Iuri/releases/latest).
 2. Abra o arquivo e, se o Android pedir, autorize a instalação.
-3. Se o jogo avisar que falta a voz em português, toque em **Instalar voz**.
 
 Para atualizar, segure a engrenagem da tela inicial por 3 segundos e toque em **Procurar atualização**.
 
 ## Privacidade
 
-O jogo não envia dados da criança. O app consulta o GitHub no máximo uma vez por dia para saber se há versão nova. As palavras e frases são faladas pelo serviço de voz do aparelho, que pode usar a internet.
+O jogo não envia dados da criança. O app consulta o GitHub no máximo uma vez por dia para saber se há versão nova.
 
 ## Para quem desenvolve
 
 - `app/src/main/assets/www/`: o jogo (HTML, CSS e JavaScript), com as palavras em `palavras.json`
 - `app/src/main/java/`: app Android, voz e atualizador
-- `ferramentas/gerar_sons.py`: gera os sons que faltarem para palavras novas
+- `ferramentas/gerar_sons.py` e `gerar_falas.py`: geram os sons que faltarem para palavras novas
 - `./gradlew assembleRelease`: gera o APK em `app/build/outputs/apk/release/`
 
 Etapas e forma de trabalho em [PROJETO.md](PROJETO.md). Autores e licenças de figuras, fonte e sons em [CREDITOS.md](CREDITOS.md).

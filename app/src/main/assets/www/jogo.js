@@ -23,7 +23,7 @@
   }
   function calar() { if (window.Android) Android.calar(); }
 
-  /* ---------- Sons gravados: letras e sílabas (método fônico) ---------- */
+  /* ---------- Sons gravados: letras e sílabas (método fônico), palavras e frases ---------- */
   let audio = null;
   function ligarAudio() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -56,13 +56,13 @@
   }
 
   // Toca o som gravado; se não existir, usa a voz do aparelho com o texto de reserva.
-  async function tocarSom(caminho, reserva) {
+  async function tocarSom(caminho, reserva, rapida = true) {
     pararSom();
     const pedido = pedidoDeSom;
     calar();
     const dados = await carregarSom(caminho);
     if (pedido !== pedidoDeSom) return;
-    if (!dados) { await falar(reserva, true); return; }
+    if (!dados) { await falar(reserva, rapida); return; }
     await new Promise((ok) => {
       const fonte = ligarAudio().createBufferSource();
       const limite = setTimeout(ok, dados.duration * 1000 + 500);
@@ -77,6 +77,8 @@
 
   const caminhoLetra = (som) => "letras/" + nomeDoSom(som);
   const caminhoSilaba = (fala) => "silabas/" + nomeDoSom(fala);
+  const caminhoPalavra = (p) => "palavras/" + nomeDoSom(p.palavra.toLowerCase());
+  const caminhoFrase = (p) => "frases/" + nomeDoSom(p.palavra.toLowerCase());
   // Sem gravação, o acento evita que a voz do aparelho soletre a sílaba ("lha" -> "lhá").
   function reservaDaSilaba(fala) {
     if (/[áéíóúâêôãõ]/.test(fala)) return fala;
@@ -108,7 +110,7 @@
   }
   function tocarLetra(letra, som) {
     const nome = dados.letras[letra] || letra;
-    return som ? tocarSom(caminhoLetra(som), nome) : falar(nome, true);
+    return tocarSom(som ? caminhoLetra(som) : "letras/h.mp3", nome); // H mudo: diz "agá"
   }
   // Som principal da letra, usado no painel. Vogais no som aberto.
   const SOM_PRINCIPAL = { C: "k", E: "é", O: "ó", Q: "k", R: "rr", W: "u", Y: "i", H: null };
@@ -245,7 +247,8 @@
     convidar(id !== "palco");
     $("confirmar").hidden = true;
   }
-  const falaDaPalavra = () => palavra.fala || palavra.palavra.toLowerCase();
+  const dizerPalavra = () => tocarSom(caminhoPalavra(palavra), palavra.fala || palavra.palavra.toLowerCase(), false);
+  const dizerFrase = () => tocarSom(caminhoFrase(palavra), palavra.frase, false);
 
   /* Navegação: início > alfabeto > palavras da letra > jogo > festa */
   const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -387,6 +390,8 @@
     const sons = sonsDaPalavra(palavra);
     sons.forEach((s) => { if (s) carregarSom(caminhoLetra(s)); });
     falasDasSilabas(palavra).forEach((s) => carregarSom(caminhoSilaba(s)));
+    carregarSom(caminhoPalavra(palavra));
+    carregarSom(caminhoFrase(palavra));
     const vagas = embaralhar(todas.map((_, i) => i));
     contornos = todas.map((letra) => ({ el: criar("contorno", letra), letra: letra, ocupado: false }));
     letras = todas.map((letra, i) => ({
@@ -399,7 +404,7 @@
 
     await espera(400);
     if (minha !== partida) return;
-    await Promise.all([falar(falaDaPalavra()), espera(1300)]);
+    await Promise.all([dizerPalavra(), espera(1300)]);
     if (minha !== partida) return;
 
     fase = "montando";
@@ -501,10 +506,10 @@
     fase = "cena";
     arrumar();
     $("cena").hidden = false;
-    await Promise.all([falar(falaDaPalavra()), espera(1000)]);
+    await Promise.all([dizerPalavra(), espera(1000)]);
     if (minha !== partida) return;
     mostrarFrase();
-    await Promise.all([falar(palavra.frase), espera(1500)]);
+    await Promise.all([dizerFrase(), espera(1500)]);
     if (minha !== partida) return;
     narrando = false;
     $("de-novo").hidden = false;
@@ -537,7 +542,7 @@
     mostrarTela("festa");
     tocarNotas([523, 659, 784, 1047, 784, 1047]);
     await espera(700);
-    if (minha === partida) falar("Muito bem!");
+    if (minha === partida) tocarSom("frases/muito-bem.mp3", "Muito bem!", false);
   }
 
   function limparArea() {
@@ -593,7 +598,7 @@
   window.jogo = {
     aoAtualizar,
     aoTerminarFala: (id) => { const fim = falas.get(id); if (fim) fim(); },
-    aoMudarVoz: (estado) => { $("aviso-voz").hidden = estado !== "ausente"; },
+    aoMudarVoz: () => {}, // as vozes já vêm no app; a do aparelho é só reserva
     aoVoltar: () => {
       if (fase === "inicio") return false;
       if (fase === "alfabeto" || fase === "adulto") sair("inicio");
@@ -616,8 +621,7 @@
   $("casa").addEventListener("click", perguntarSaida);
   $("continuar").addEventListener("click", () => { $("confirmar").hidden = true; });
   $("sair").addEventListener("click", voltarDoJogo);
-  $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) falar(falaDaPalavra()); });
-  $("instalar-voz").addEventListener("click", () => { if (window.Android) Android.instalarVoz(); });
+  $("ouvir").addEventListener("click", () => { if (fase !== "mostrando" && !narrando) dizerPalavra(); });
   window.addEventListener("resize", arrumar);
 
   fetch("palavras.json").then((r) => r.json()).then((d) => { dados = d; montarAlfabeto(); });

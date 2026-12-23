@@ -8,7 +8,8 @@
 | Demais figuras das palavras | Criadas para este projeto | Próprias |
 | Sons de acerto | Gerados pelo próprio jogo | Próprios |
 | Sons das letras e sílabas (`sons/`) | Gerados para este projeto com o sintetizador Piper e a voz `pt_BR-cadu-medium`, ajustada a partir da voz inglesa `lessac` | Gravações da voz cadu: CC0 (domínio público), do projeto OHF-Voice |
-| Voz das palavras e frases | Serviço de voz do aparelho (Google), não incluído no app | — |
+| Palavras e frases (`sons/palavras/` e `sons/frases/`) | **Voz gerada por computador** para este projeto, com o modelo Supertonic 3, da Supertone Inc., e o sherpa-onnx | O modelo usa a licença OpenRAIL-M e não acompanha o app |
+| Voz de reserva, se faltar uma gravação | Serviço de voz do aparelho, não incluído no app | — |
 
 ## Figuras do OpenMoji
 

@@ -92,7 +92,7 @@ Cada etapa termina com um APK para teste.
 |---|---|
 | Jogo (HTML, CSS, JavaScript) | `app/src/main/assets/www/` |
 | Palavras, sílabas e frases | `app/src/main/assets/www/palavras.json` |
-| Sons das letras e sílabas | `app/src/main/assets/www/sons/`, gerados por `ferramentas/gerar_sons.py` |
+| Sons das letras, sílabas, palavras e frases | `app/src/main/assets/www/sons/`, gerados por `ferramentas/gerar_sons.py` (letras e sílabas) e `ferramentas/gerar_falas.py` (palavras e frases) |
 | Figuras (SVG) | `app/src/main/assets/www/imagens/` |
 | App Android (tela cheia e voz) | `app/src/main/java/app/letrasvivas/` |
 | Licenças e autores | `CREDITOS.md` |
@@ -100,7 +100,7 @@ Cada etapa termina com um APK para teste.
 - Android 7 ou superior, na horizontal, com layout que se adapta à tela.
 - O jogo não acessa a internet. Só o atualizador usa a rede, para consultar e baixar versões no GitHub; por isso o app tem as permissões de internet e de instalar apps.
 - Sons das letras e sílabas ficam dentro do app, porque a voz do Google soletra sílabas soltas (dizia "l-h-a") e não faz o som puro das letras. Se faltar um som, a voz do aparelho é usada como reserva.
-- Palavras e frases usam a voz do Google do aparelho. Ela pode usar a internet para soar melhor e funciona offline com a voz instalada.
+- Palavras e frases são gravadas com a voz Supertonic (voz 0), por `ferramentas/gerar_falas.py`, e ficam dentro do app. A voz do aparelho só entra se faltar uma gravação. O app e os créditos avisam que a voz é gerada por computador.
 
 ## 7. Atualizações
 
